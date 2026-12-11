@@ -50,22 +50,43 @@ exclude = [
     "design-an-interface",
     "diagnose",
     "edit-article",
+    "frontend-dev",
+    "fullstack-dev",
+    "gif-sticker-maker",
     "hatch-pet",
+    "imagegen",
     "internal-comms",
     "loop-me",
+    "migrate-to-codex",
+    "minimax-docx",
+    "minimax-multimodal-toolkit",
+    "minimax-music-gen",
+    "minimax-music-playlist",
+    "minimax-pdf",
+    "minimax-xlsx",
+    "music-collection-curator",
     "obsidian-vault",
     "perfect-docs",
+    "playwright-interactive",
+    "plugin-creator",
+    "pptx-generator",
     "pr-review",
     "qa",
     "request-refactor-plan",
     "resolving-merge-conflicts",
     "review",
     "scaffold-exercises",
+    "screenshot",
     "setup-ts-deep-modules",
+    "skill-installer",
+    "slack-gif-creator",
     "software-factory",
+    "superpowers-lab",
     "to-issues",
     "to-prd",
     "ubiquitous-language",
+    "vision-analysis",
+    "web-artifacts-builder",
     "write-a-skill",
     "writing-beats",
     "writing-fragments",
@@ -114,12 +135,10 @@ skills = ["superpowers", "gsd"]
 name = "Coding tools"
 skills = [
     "agent-browser",
-    "android-native-dev",
     "aspnet-core",
     "chatgpt-apps",
     "claude-api",
     "cli-creator",
-    "cloudflare-deploy",
     "consult-advisor",
     "define-goal",
     "discernment-nudge",
@@ -132,9 +151,32 @@ skills = [
     "linear",
     "mcp-builder",
     "migrate-to-shoehorn",
+    "openai-docs",
+    "playwright",
+    "sentry",
     "setup-pre-commit",
     "skill-creator",
     "vercel-react-best-practices",
+    "webapp-testing",
+    "yeet",
+]
+
+[[groups]]
+name = "Deploy"
+skills = ["cloudflare-deploy", "vercel-deploy", "netlify-deploy", "render-deploy"]
+
+[[groups]]
+name = "Security"
+skills = ["security-best-practices", "security-threat-model", "security-ownership-map"]
+
+[[groups]]
+name = "Mobile & desktop"
+skills = [
+    "android-native-dev",
+    "ios-application-dev",
+    "flutter-dev",
+    "react-native-dev",
+    "winui-app",
 ]
 
 [[groups]]
@@ -150,6 +192,7 @@ skills = [
     "taste-skill",
     "improve-ui",
     "improve-animations",
+    "uncodixfy",
 ]
 
 [[groups]]
@@ -166,6 +209,15 @@ skills = [
 ]
 
 [[groups]]
+name = "Notion"
+skills = [
+    "notion-knowledge-capture",
+    "notion-meeting-intelligence",
+    "notion-research-documentation",
+    "notion-spec-to-implementation",
+]
+
+[[groups]]
 name = "Documents"
 skills = [
     "docx",
@@ -173,6 +225,11 @@ skills = [
     "pptx",
     "xlsx",
     "slide-making-skill",
+    "ppt-orchestra-skill",
+    "ppt-editing-skill",
+    "color-font-skill",
+    "design-style-skill",
+    "theme-factory",
     "doc-coauthoring",
     "diagram-design",
     "canvas-design",
@@ -180,7 +237,7 @@ skills = [
 ]
 
 [[groups]]
-name = "Video"
+name = "Video & audio"
 skills = [
     "remotion-best-practices",
     "hyperframes",
@@ -188,6 +245,8 @@ skills = [
     "brag",
     "directing-stickman-videos",
     "ffmpeg-skill",
+    "speech",
+    "transcribe",
 ]
 
 [[groups]]
@@ -218,6 +277,7 @@ skills = [
     "model-procedural-3d-cars",
     "rig-modular-characters",
     "build-rigged-game-assets",
+    "shader-dev",
 ]
 
 [detect]
@@ -240,3 +300,14 @@ threejs-towers = ["dep:three"]
 3d-wood-material = ["dep:three"]
 model-procedural-3d-cars = ["dep:three"]
 rig-modular-characters = ["dep:three"]
+openai-docs = ["dep:openai"]
+playwright = ["dep:@playwright/test", "dep:playwright"]
+webapp-testing = ["dep:@playwright/test"]
+sentry = ["dep:@sentry/node", "dep:@sentry/nextjs", "dep:@sentry/react", "dep:@sentry/browser"]
+vercel-deploy = ["file:vercel.json", "file:.vercel"]
+netlify-deploy = ["file:netlify.toml"]
+render-deploy = ["file:render.yaml"]
+flutter-dev = ["file:pubspec.yaml"]
+ios-application-dev = ["ext:swift"]
+react-native-dev = ["dep:react-native", "dep:expo"]
+shader-dev = ["ext:glsl", "ext:frag", "ext:vert"]
