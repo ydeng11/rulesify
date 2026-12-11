@@ -1,7 +1,7 @@
 use crate::models::Registry;
 use crate::utils::Result;
 use chrono::Utc;
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 
 pub struct RegistryGenerator {
     version: u32,
@@ -12,7 +12,7 @@ impl RegistryGenerator {
         Self { version }
     }
 
-    pub fn generate(&self, skills: HashMap<String, crate::models::Skill>) -> Registry {
+    pub fn generate(&self, skills: BTreeMap<String, crate::models::Skill>) -> Registry {
         Registry {
             version: self.version,
             updated: Utc::now().format("%Y-%m-%d").to_string(),

@@ -26,7 +26,7 @@ pub struct SkillMetadata {
 }
 
 impl SkillMetadata {
-    pub fn to_skill(&self, score: f32) -> Skill {
+    pub fn to_skill(&self) -> Skill {
         Skill {
             name: self.name.clone(),
             description: self.description.clone(),
@@ -38,7 +38,6 @@ impl SkillMetadata {
             last_updated: self.last_updated.clone(),
             tags: self.tags.clone(),
             install_action: Some(self.install_action.clone()),
-            score: Some(score),
             is_mega_skill: self.is_mega_skill,
             dependencies: self.dependencies.clone(),
         }

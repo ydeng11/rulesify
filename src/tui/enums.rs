@@ -1,10 +1,9 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SortMode {
     #[default]
+    Recommended,
     StarsDesc,
     StarsAsc,
-    ScoreDesc,
-    ScoreAsc,
     NameAsc,
     NameDesc,
 }
@@ -12,21 +11,19 @@ pub enum SortMode {
 impl SortMode {
     pub fn cycle(self) -> Self {
         match self {
+            SortMode::Recommended => SortMode::StarsDesc,
             SortMode::StarsDesc => SortMode::StarsAsc,
-            SortMode::StarsAsc => SortMode::ScoreDesc,
-            SortMode::ScoreDesc => SortMode::ScoreAsc,
-            SortMode::ScoreAsc => SortMode::NameAsc,
+            SortMode::StarsAsc => SortMode::NameAsc,
             SortMode::NameAsc => SortMode::NameDesc,
-            SortMode::NameDesc => SortMode::StarsDesc,
+            SortMode::NameDesc => SortMode::Recommended,
         }
     }
 
     pub fn label(&self) -> &'static str {
         match self {
+            SortMode::Recommended => "Recommended",
             SortMode::StarsDesc => "Stars ↓",
             SortMode::StarsAsc => "Stars ↑",
-            SortMode::ScoreDesc => "Score ↓",
-            SortMode::ScoreAsc => "Score ↑",
             SortMode::NameAsc => "Name A-Z",
             SortMode::NameDesc => "Name Z-A",
         }

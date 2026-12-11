@@ -17,7 +17,6 @@ mod tests {
             install_action: Some(InstallAction::Copy {
                 folder: "tdd".to_string(),
             }),
-            score: Some(85.0),
             is_mega_skill: false,
             dependencies: Vec::new(),
         };
@@ -39,7 +38,6 @@ mod tests {
             last_updated: "2026-04-20".to_string(),
             tags: vec!["mega-skill".to_string(), "workflow".to_string()],
             install_action: Some(InstallAction::mega_skill_copy("skills", "superpowers")),
-            score: Some(100.0),
             is_mega_skill: true,
             dependencies: Vec::new(),
         };
@@ -64,7 +62,6 @@ mod tests {
                 args: vec!["@latest".to_string()],
                 uninstall_flag: None,
             }),
-            score: Some(85.0),
             is_mega_skill: true,
             dependencies: Vec::new(),
         };

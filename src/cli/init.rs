@@ -5,8 +5,8 @@ use crate::installer::{
     print_uninstall_summary, resolve_pi_coverage, uninstall_skill,
 };
 use crate::models::{GlobalConfig, InstallAction, ProjectConfig, Registry, Scope};
-use crate::registry::{load_builtin, GitHubClient};
-use crate::scanner::scan_project;
+use crate::registry::{load_builtin, load_curation, GitHubClient};
+use crate::scanner::{recommend, scan_project};
 use crate::tui::{SelectionResult, SkillSelector, ToolPicker};
 use crate::utils::{check_all_dependencies, Result};
 use std::collections::HashSet;
@@ -103,15 +103,28 @@ pub async fn run(verbose: bool) -> Result<()> {
         }
     }
 
+    let curation = load_curation()?;
+    let group_of = curation.group_of();
     let skills_to_show: Vec<_> = registry
         .skills
         .iter()
+        .filter(|(id, _)| {
+            group_of.contains_key(*id)
+                || project_installed_ids.contains(*id)
+                || global_installed_ids.contains(*id)
+        })
         .map(|(k, v)| (k.clone(), v.clone()))
         .collect();
+    let reasons = recommend(project_path, &curation, &tools)
+        .into_iter()
+        .collect();
+    let first_run = existing_config.is_none();
 
     println!("\nSelect skills ([g] = global, [i] = installed, [x] = newly selected):");
     let result: SelectionResult =
-        SkillSelector::new(skills_to_show, project_installed_ids, global_installed_ids).run()?;
+        SkillSelector::new(skills_to_show, project_installed_ids, global_installed_ids)
+            .with_curation(curation, reasons, first_run)
+            .run()?;
 
     if result.selected.is_empty() {
         println!("No skills selected. Exiting.");

@@ -2,7 +2,7 @@
 mod tests {
     use crate::models::{InstallAction, Skill};
     use crate::registry::RegistryGenerator;
-    use std::collections::HashMap;
+    use std::collections::BTreeMap;
 
     fn make_skill(id: &str) -> Skill {
         Skill {
@@ -18,7 +18,6 @@ mod tests {
             install_action: Some(InstallAction::Copy {
                 folder: id.to_string(),
             }),
-            score: Some(80.0),
             is_mega_skill: false,
             dependencies: Vec::new(),
         }
@@ -27,7 +26,7 @@ mod tests {
     #[test]
     fn test_generate_registry() {
         let gen = RegistryGenerator::new(1);
-        let mut skills = HashMap::new();
+        let mut skills = BTreeMap::new();
         skills.insert("tdd".into(), make_skill("tdd"));
         skills.insert("debug".into(), make_skill("debug"));
 
@@ -38,7 +37,7 @@ mod tests {
     #[test]
     fn test_toml_output() {
         let gen = RegistryGenerator::new(1);
-        let mut skills = HashMap::new();
+        let mut skills = BTreeMap::new();
         skills.insert("test".into(), make_skill("test"));
 
         let registry = gen.generate(skills);

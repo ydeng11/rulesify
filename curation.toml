@@ -1,0 +1,242 @@
+# Hand-maintained. The weekly registry update reads this file and never writes it.
+#
+# default: preselected on a project's first `rulesify` run.
+# exclude: never listed, even when a source repo still ships it.
+# groups: the tabs in the skill selector, in order. Skills in no group are unreviewed and hidden.
+# detect: preselects a skill when the project matches any rule:
+#   dep:<name>   package.json dependency or devDependency
+#   file:<path>  path exists, relative to the project root
+#   ext:<ext>    a file with this extension exists
+#   tool:<name>  the AI tool is selected
+
+default = [
+    "setup-matt-pocock-skills",
+    "ask-matt",
+    "grill-me",
+    "grilling",
+    "grill-with-docs",
+    "to-spec",
+    "to-tickets",
+    "implement-spec",
+    "implement",
+    "tdd",
+    "diagnosing-bugs",
+    "code-review",
+    "pr",
+    "triage",
+    "wayfinder",
+    "prototype",
+    "research",
+    "domain-modeling",
+    "codebase-design",
+    "improve-codebase-architecture",
+    "retro",
+    "wizard",
+    "handoff",
+    "teach",
+    "to-questionnaire",
+    "wait-what",
+    "writing-for-agents",
+]
+
+exclude = [
+    "academy-guide",
+    "batch-grill-me",
+    "brand-guidelines",
+    "buddy-sings",
+    "caveman",
+    "chief-of-staff",
+    "claude-handoff",
+    "design-an-interface",
+    "diagnose",
+    "edit-article",
+    "hatch-pet",
+    "internal-comms",
+    "loop-me",
+    "obsidian-vault",
+    "perfect-docs",
+    "pr-review",
+    "qa",
+    "request-refactor-plan",
+    "resolving-merge-conflicts",
+    "review",
+    "scaffold-exercises",
+    "setup-ts-deep-modules",
+    "software-factory",
+    "to-issues",
+    "to-prd",
+    "ubiquitous-language",
+    "write-a-skill",
+    "writing-beats",
+    "writing-fragments",
+    "writing-great-skills",
+    "writing-shape",
+    "zoom-out",
+]
+
+[[groups]]
+name = "Matt Pocock workflow"
+skills = [
+    "setup-matt-pocock-skills",
+    "ask-matt",
+    "grill-me",
+    "grilling",
+    "grill-with-docs",
+    "to-spec",
+    "to-tickets",
+    "implement-spec",
+    "implement",
+    "tdd",
+    "diagnosing-bugs",
+    "code-review",
+    "pr",
+    "triage",
+    "wayfinder",
+    "prototype",
+    "research",
+    "domain-modeling",
+    "codebase-design",
+    "improve-codebase-architecture",
+    "retro",
+    "wizard",
+    "handoff",
+    "teach",
+    "to-questionnaire",
+    "wait-what",
+    "writing-for-agents",
+]
+
+[[groups]]
+name = "Other workflows"
+skills = ["superpowers", "gsd"]
+
+[[groups]]
+name = "Coding tools"
+skills = [
+    "agent-browser",
+    "android-native-dev",
+    "aspnet-core",
+    "chatgpt-apps",
+    "claude-api",
+    "cli-creator",
+    "cloudflare-deploy",
+    "consult-advisor",
+    "define-goal",
+    "discernment-nudge",
+    "gh-address-comments",
+    "gh-fix-ci",
+    "git-guardrails-claude-code",
+    "improve",
+    "improve-react",
+    "jupyter-notebook",
+    "linear",
+    "mcp-builder",
+    "migrate-to-shoehorn",
+    "setup-pre-commit",
+    "skill-creator",
+    "vercel-react-best-practices",
+]
+
+[[groups]]
+name = "UI design"
+skills = [
+    "frontend-design",
+    "impeccable",
+    "ui-ux-pro-max",
+    "interface-design",
+    "better-ui",
+    "interaction-design",
+    "frontend-ui-engineering",
+    "taste-skill",
+    "improve-ui",
+    "improve-animations",
+]
+
+[[groups]]
+name = "Figma"
+skills = [
+    "figma",
+    "figma-use",
+    "figma-implement-design",
+    "figma-code-connect-components",
+    "figma-create-design-system-rules",
+    "figma-create-new-file",
+    "figma-generate-design",
+    "figma-generate-library",
+]
+
+[[groups]]
+name = "Documents"
+skills = [
+    "docx",
+    "pdf",
+    "pptx",
+    "xlsx",
+    "slide-making-skill",
+    "doc-coauthoring",
+    "diagram-design",
+    "canvas-design",
+    "algorithmic-art",
+]
+
+[[groups]]
+name = "Video"
+skills = [
+    "remotion-best-practices",
+    "hyperframes",
+    "video-shotcraft",
+    "brag",
+    "directing-stickman-videos",
+    "ffmpeg-skill",
+]
+
+[[groups]]
+name = "Social & writing"
+skills = [
+    "stop-slop",
+    "content-repurposing",
+    "linkedin-skills",
+    "youtube-agent-skill",
+    "postiz",
+    "hermes-tweet",
+    "guizang-social-card-skill",
+]
+
+[[groups]]
+name = "Chinese writing"
+skills = ["shuorenhua", "humanizer-zh", "ai-flavor-remover", "writing-agent", "nuwa-skill"]
+
+[[groups]]
+name = "3D & games"
+skills = [
+    "threejs-towers",
+    "3d-metal-material",
+    "3d-wood-material",
+    "3d-high-poly-models",
+    "3d-high-resolution-textures",
+    "3d-modular-buildings",
+    "model-procedural-3d-cars",
+    "rig-modular-characters",
+    "build-rigged-game-assets",
+]
+
+[detect]
+frontend-design = ["dep:react", "dep:next", "dep:vue", "dep:svelte"]
+vercel-react-best-practices = ["dep:next", "dep:react"]
+improve-react = ["dep:react"]
+remotion-best-practices = ["dep:remotion"]
+migrate-to-shoehorn = ["dep:@total-typescript/shoehorn"]
+claude-api = ["dep:@anthropic-ai/sdk"]
+mcp-builder = ["dep:@modelcontextprotocol/sdk"]
+cloudflare-deploy = ["file:wrangler.toml", "file:wrangler.jsonc"]
+aspnet-core = ["ext:csproj"]
+android-native-dev = ["file:app/src/main/AndroidManifest.xml"]
+jupyter-notebook = ["ext:ipynb"]
+gh-fix-ci = ["file:.github/workflows"]
+gh-address-comments = ["file:.github"]
+git-guardrails-claude-code = ["tool:claude-code"]
+threejs-towers = ["dep:three"]
+3d-metal-material = ["dep:three"]
+3d-wood-material = ["dep:three"]
+model-procedural-3d-cars = ["dep:three"]
+rig-modular-characters = ["dep:three"]

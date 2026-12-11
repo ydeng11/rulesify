@@ -1,12 +1,12 @@
 use crate::models::Skill;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Registry {
     pub version: u32,
     pub updated: String,
-    pub skills: HashMap<String, Skill>,
+    pub skills: BTreeMap<String, Skill>,
 }
 
 impl Registry {

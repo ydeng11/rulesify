@@ -88,6 +88,34 @@ mod tests {
     }
 
     #[test]
+    fn openai_sources_only_match_their_own_folder() {
+        let curated = SourceRepo::OpenAISkillsCurated;
+        assert!(curated.matches_pattern("skills/.curated/linear/SKILL.md"));
+        assert!(!curated.matches_pattern("skills/.system/openai-docs/SKILL.md"));
+        assert!(
+            SourceRepo::OpenAISkillsSystem.matches_pattern("skills/.system/openai-docs/SKILL.md")
+        );
+        assert!(SourceRepo::MattPocockSkills.matches_pattern("skills/engineering/tdd/SKILL.md"));
+    }
+
+    #[test]
+    fn nested_skill_ids_use_the_folder_containing_skill_md() {
+        let minimax = SourceRepo::MiniMaxSkills;
+        assert_eq!(
+            minimax.parse_skill_id("plugins/pptx-plugin/skills/slide-making-skill/SKILL.md"),
+            Some("slide-making-skill".to_string())
+        );
+        assert_eq!(
+            minimax.parse_skill_id("plugins/pptx-plugin/skills/color-font-skill/SKILL.md"),
+            Some("color-font-skill".to_string())
+        );
+        assert_eq!(
+            minimax.parse_skill_id(".claude/skills/pr-review/SKILL.md"),
+            Some("pr-review".to_string())
+        );
+    }
+
+    #[test]
     fn test_parse_skill_folder() {
         let anthropic = SourceRepo::AnthropicSkills;
         let folder = anthropic.parse_skill_folder("skills/tdd/SKILL.md");
@@ -104,7 +132,10 @@ mod tests {
     #[test]
     fn test_excluded_paths() {
         let mattpocock = SourceRepo::MattPocockSkills;
-        assert_eq!(mattpocock.excluded_paths(), &["skills/deprecated/"]);
+        assert_eq!(
+            mattpocock.excluded_paths(),
+            &["skills/deprecated/", "skills/in-progress/"]
+        );
 
         let anthropic = SourceRepo::AnthropicSkills;
         assert!(anthropic.excluded_paths().is_empty());

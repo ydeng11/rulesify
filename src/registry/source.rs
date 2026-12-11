@@ -119,7 +119,7 @@ impl SourceRepo {
         match self {
             SourceRepo::AnthropicSkills | SourceRepo::MiniMaxSkills | SourceRepo::Agentskills => {
                 if parts.len() >= 3 && parts.last() == Some(&"SKILL.md") {
-                    Some(parts[1].to_string())
+                    Some(parts[parts.len() - 2].to_string())
                 } else {
                     None
                 }
@@ -128,8 +128,10 @@ impl SourceRepo {
             | SourceRepo::OpenAISkillsSystem
             | SourceRepo::OpenAISkillsExperimental
             | SourceRepo::MattPocockSkills => {
-                if parts.len() >= 4 && parts.last() == Some(&"SKILL.md") {
-                    Some(parts[2].to_string())
+                let prefix = self.skill_pattern().split('*').next().unwrap_or_default();
+                if parts.len() >= 4 && parts.last() == Some(&"SKILL.md") && path.starts_with(prefix)
+                {
+                    Some(parts[parts.len() - 2].to_string())
                 } else {
                     None
                 }
@@ -187,7 +189,7 @@ impl SourceRepo {
 
     pub fn excluded_paths(&self) -> &'static [&'static str] {
         match self {
-            SourceRepo::MattPocockSkills => &["skills/deprecated/"],
+            SourceRepo::MattPocockSkills => &["skills/deprecated/", "skills/in-progress/"],
             _ => &[],
         }
     }

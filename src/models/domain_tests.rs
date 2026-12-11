@@ -61,7 +61,7 @@ fn test_domain_from_str_invalid() {
 #[test]
 fn test_domain_all() {
     let all = Domain::all();
-    assert_eq!(all.len(), 10);
+    assert_eq!(all.len(), 11);
 }
 
 #[test]

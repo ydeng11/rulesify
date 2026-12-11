@@ -1,7 +1,7 @@
 #[cfg(test)]
 mod tests {
-    use crate::models::InstallAction;
-    use crate::registry::load_builtin;
+    use crate::models::{Domain, InstallAction};
+    use crate::registry::{load_builtin, load_curation};
 
     #[test]
     fn test_load_builtin() {
@@ -202,5 +202,59 @@ mod tests {
         for (_, skill) in filtered {
             assert_eq!(skill.domain, "development");
         }
+    }
+
+    #[test]
+    fn every_skill_has_a_known_domain() {
+        let registry = load_builtin().unwrap();
+        let unknown: Vec<_> = registry
+            .skills
+            .iter()
+            .filter(|(_, skill)| skill.domain.parse::<Domain>().is_err())
+            .map(|(id, skill)| format!("{} ({:?})", id, skill.domain))
+            .collect();
+
+        assert!(unknown.is_empty(), "unknown domains: {:?}", unknown);
+    }
+
+    #[test]
+    fn curation_is_consistent_with_the_registry() {
+        let registry = load_builtin().unwrap();
+        let curation = load_curation().unwrap();
+        let group_of = curation.group_of();
+
+        let listed_but_excluded: Vec<_> = registry
+            .skills
+            .keys()
+            .filter(|id| curation.is_excluded(id))
+            .collect();
+        assert!(listed_but_excluded.is_empty(), "{listed_but_excluded:?}");
+
+        let grouped_and_excluded: Vec<_> = group_of
+            .keys()
+            .filter(|id| curation.is_excluded(id))
+            .collect();
+        assert!(grouped_and_excluded.is_empty(), "{grouped_and_excluded:?}");
+
+        let recommended_but_hidden: Vec<_> = curation
+            .default
+            .iter()
+            .chain(curation.detect.keys())
+            .filter(|id| !group_of.contains_key(*id))
+            .collect();
+        assert!(
+            recommended_but_hidden.is_empty(),
+            "{recommended_but_hidden:?}"
+        );
+
+        let bad_rules: Vec<_> = curation
+            .detect
+            .values()
+            .flatten()
+            .filter(|rule| {
+                !matches!(rule.split_once(':'), Some(("dep" | "file" | "ext" | "tool", v)) if !v.is_empty())
+            })
+            .collect();
+        assert!(bad_rules.is_empty(), "{bad_rules:?}");
     }
 }

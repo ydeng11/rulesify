@@ -1,11 +1,11 @@
 #[cfg(test)]
 mod tests {
     use crate::models::{InstallAction, Registry, Skill};
-    use std::collections::HashMap;
+    use std::collections::BTreeMap;
 
     #[test]
     fn test_registry_new_format() {
-        let mut skills = HashMap::new();
+        let mut skills = BTreeMap::new();
         skills.insert(
             "tdd".to_string(),
             Skill {
@@ -21,7 +21,6 @@ mod tests {
                 install_action: Some(InstallAction::Copy {
                     folder: "tdd".to_string(),
                 }),
-                score: Some(85.0),
                 is_mega_skill: false,
                 dependencies: Vec::new(),
             },

@@ -1,4 +1,4 @@
-use crate::models::{Scope, Skill};
+use crate::models::{Curation, Scope, Skill};
 use crate::tui::SortMode;
 use crossterm::{
     event::{self, Event, KeyCode},
@@ -27,13 +27,15 @@ pub(crate) struct SkillSelectorState {
     pub filtered_skills: Vec<(String, Skill)>,
     pub installed_ids: HashSet<String>,
     pub global_ids: HashSet<String>,
-    pub domains: Vec<String>,
-    domain_index: usize,
-    domain_scroll_offset: usize,
-    domain_visible_count: usize,
+    pub groups: Vec<String>,
+    group_of: HashMap<String, String>,
+    group_index: usize,
+    group_scroll_offset: usize,
+    group_visible_count: usize,
     pub all_tags: Vec<(String, usize)>,
     selected_tags: HashSet<String>,
     sort_mode: SortMode,
+    pub reasons: HashMap<String, String>,
     current_skill_index: usize,
     pub selected_skill_ids: HashSet<String>,
     skill_search_query: String,
@@ -54,13 +56,13 @@ impl SkillSelectorState {
         installed_ids: HashSet<String>,
         global_ids: HashSet<String>,
     ) -> Self {
-        let domains = Self::extract_domains(&skills);
         let all_tags = Self::extract_tags_with_counts(&skills);
         let filtered_skills = Self::apply_sort(
             skills.clone(),
             SortMode::default(),
             &global_ids,
             &installed_ids,
+            &HashMap::new(),
         );
 
         let selected_skill_ids: HashSet<String> = filtered_skills
@@ -74,13 +76,15 @@ impl SkillSelectorState {
             filtered_skills,
             installed_ids,
             global_ids,
-            domains,
-            domain_index: 0,
-            domain_scroll_offset: 0,
-            domain_visible_count: 10,
+            groups: vec!["All".to_string()],
+            group_of: HashMap::new(),
+            group_index: 0,
+            group_scroll_offset: 0,
+            group_visible_count: 10,
             all_tags,
             selected_tags: HashSet::new(),
             sort_mode: SortMode::default(),
+            reasons: HashMap::new(),
             current_skill_index: 0,
             selected_skill_ids,
             skill_search_query: String::new(),
@@ -96,17 +100,28 @@ impl SkillSelectorState {
         }
     }
 
-    fn extract_domains(skills: &[(String, Skill)]) -> Vec<String> {
-        let mut domains: Vec<String> = skills
-            .iter()
-            .map(|(_, s)| s.domain.clone())
-            .filter(|d| !d.is_empty())
-            .collect::<HashSet<_>>()
-            .into_iter()
+    pub(crate) fn with_curation(
+        mut self,
+        curation: &Curation,
+        reasons: HashMap<String, String>,
+        preselect: bool,
+    ) -> Self {
+        self.group_of = curation.group_of();
+        self.groups = std::iter::once("All".to_string())
+            .chain(curation.group_names().into_iter().filter(|name| {
+                self.all_skills
+                    .iter()
+                    .any(|(id, _)| self.group_of.get(id) == Some(name))
+            }))
             .collect();
-        domains.sort();
-        domains.insert(0, "All".to_string());
-        domains
+        if preselect {
+            let listed: HashSet<&String> = self.all_skills.iter().map(|(id, _)| id).collect();
+            self.selected_skill_ids
+                .extend(reasons.keys().filter(|id| listed.contains(id)).cloned());
+        }
+        self.reasons = reasons;
+        self.apply_filters();
+        self
     }
 
     fn extract_tags_with_counts(skills: &[(String, Skill)]) -> Vec<(String, usize)> {
@@ -137,21 +152,18 @@ impl SkillSelectorState {
     }
 
     fn apply_filters(&mut self) {
-        let domain_filter = if self.domain_index == 0 {
+        let group_filter = if self.group_index == 0 {
             None
         } else {
-            Some(self.domains[self.domain_index].clone())
+            Some(self.groups[self.group_index].clone())
         };
 
         let filtered: Vec<(String, Skill)> = self
             .all_skills
             .iter()
-            .filter(|(_, skill)| {
-                if let Some(domain) = &domain_filter {
-                    skill.domain == *domain
-                } else {
-                    true
-                }
+            .filter(|(id, _)| match &group_filter {
+                Some(group) => self.group_of.get(id) == Some(group),
+                None => true,
             })
             .filter(|(_, skill)| {
                 if self.selected_tags.is_empty() {
@@ -178,6 +190,7 @@ impl SkillSelectorState {
             self.sort_mode,
             &self.global_ids,
             &self.installed_ids,
+            &self.reasons,
         );
         self.current_skill_index = 0;
         self.skill_scroll_offset = 0;
@@ -202,6 +215,7 @@ impl SkillSelectorState {
         mode: SortMode,
         global_ids: &HashSet<String>,
         installed_ids: &HashSet<String>,
+        reasons: &HashMap<String, String>,
     ) -> Vec<(String, Skill)> {
         let mut sorted = skills;
         sorted.sort_by(|a, b| {
@@ -213,20 +227,13 @@ impl SkillSelectorState {
             }
 
             match mode {
+                SortMode::Recommended => reasons
+                    .contains_key(&b.0)
+                    .cmp(&reasons.contains_key(&a.0))
+                    .then_with(|| b.1.stars.cmp(&a.1.stars))
+                    .then_with(|| a.0.cmp(&b.0)),
                 SortMode::StarsDesc => b.1.stars.cmp(&a.1.stars),
                 SortMode::StarsAsc => a.1.stars.cmp(&b.1.stars),
-                SortMode::ScoreDesc => {
-                    b.1.score
-                        .unwrap_or(0.0)
-                        .partial_cmp(&a.1.score.unwrap_or(0.0))
-                        .unwrap()
-                }
-                SortMode::ScoreAsc => {
-                    a.1.score
-                        .unwrap_or(0.0)
-                        .partial_cmp(&b.1.score.unwrap_or(0.0))
-                        .unwrap()
-                }
                 SortMode::NameAsc => a.1.name.cmp(&b.1.name),
                 SortMode::NameDesc => b.1.name.cmp(&a.1.name),
             }
@@ -234,24 +241,24 @@ impl SkillSelectorState {
         sorted
     }
 
-    fn render_domain_tabs(&mut self, f: &mut ratatui::Frame, area: Rect) {
+    fn render_group_tabs(&mut self, f: &mut ratatui::Frame, area: Rect) {
         let available_width = area.width as usize;
         let separator_len = 3; // " | "
         let indicator_len = 4; // "◀ " or " ▶"
 
         // Helper function to calculate visible count from a given start position
-        let calc_visible_count = |domains: &[String], start_pos: usize| {
+        let calc_visible_count = |groups: &[String], start_pos: usize| {
             let mut used_width = 0;
             let mut count = 0;
             let has_left = start_pos > 0;
             let reserved = if has_left { indicator_len } else { 0 };
 
-            for domain in domains.iter().skip(start_pos) {
-                let domain_len = domain.len();
+            for group in groups.iter().skip(start_pos) {
+                let group_len = group.len();
                 let total_len = if count > 0 {
-                    separator_len + domain_len
+                    separator_len + group_len
                 } else {
-                    domain_len
+                    group_len
                 };
 
                 if used_width + total_len + reserved + indicator_len > available_width {
@@ -264,32 +271,32 @@ impl SkillSelectorState {
         };
 
         // Initial visible count calculation
-        let initial_visible = calc_visible_count(&self.domains, self.domain_scroll_offset);
+        let initial_visible = calc_visible_count(&self.groups, self.group_scroll_offset);
 
-        // Ensure selected domain is visible with current visible_count
-        if self.domain_index < self.domain_scroll_offset {
-            self.domain_scroll_offset = self.domain_index;
-        } else if self.domain_index >= self.domain_scroll_offset + initial_visible {
+        // Ensure selected group is visible with current visible_count
+        if self.group_index < self.group_scroll_offset {
+            self.group_scroll_offset = self.group_index;
+        } else if self.group_index >= self.group_scroll_offset + initial_visible {
             // Need to scroll forward - recalculate from new position
-            let new_start = self.domain_index.saturating_sub(initial_visible / 2);
-            self.domain_scroll_offset = new_start;
+            let new_start = self.group_index.saturating_sub(initial_visible / 2);
+            self.group_scroll_offset = new_start;
         }
 
         // Final calculation with adjusted scroll_offset
-        self.domain_visible_count = calc_visible_count(&self.domains, self.domain_scroll_offset);
+        self.group_visible_count = calc_visible_count(&self.groups, self.group_scroll_offset);
 
-        let start = self.domain_scroll_offset;
-        let end = std::cmp::min(start + self.domain_visible_count, self.domains.len());
+        let start = self.group_scroll_offset;
+        let end = std::cmp::min(start + self.group_visible_count, self.groups.len());
 
-        // Build visible domain spans
-        let visible_domains: Vec<Span> = self
-            .domains
+        // Build visible group spans
+        let visible_groups: Vec<Span> = self
+            .groups
             .iter()
             .enumerate()
             .skip(start)
             .take(end - start)
             .map(|(i, d)| {
-                if i == self.domain_index {
+                if i == self.group_index {
                     Span::styled(
                         d.clone(),
                         Style::default()
@@ -308,9 +315,9 @@ impl SkillSelectorState {
             title_parts.push(Span::styled("◀ ", Style::default().fg(Color::DarkGray)));
         }
 
-        title_parts.extend(visible_domains);
+        title_parts.extend(visible_groups);
 
-        if end < self.domains.len() {
+        if end < self.groups.len() {
             title_parts.push(Span::styled(" ▶", Style::default().fg(Color::DarkGray)));
         }
 
@@ -410,11 +417,6 @@ impl SkillSelectorState {
                 Style::default().fg(Color::White)
             };
 
-            let score_text = skill
-                .score
-                .map(|s| format!("{:.0}", s))
-                .unwrap_or_else(|| "-".to_string());
-
             lines.push(Line::from(vec![
                 Span::styled(format!("{}{} ", cursor, marker), style),
                 Span::styled(skill.name.clone(), style),
@@ -423,8 +425,13 @@ impl SkillSelectorState {
                     format!("★{}", skill.stars),
                     Style::default().fg(Color::Gray),
                 ),
-                Span::styled(" | ", Style::default().fg(Color::DarkGray)),
-                Span::styled(score_text, Style::default().fg(Color::Cyan)),
+                Span::styled(
+                    self.reasons
+                        .get(skill_id)
+                        .map(|reason| format!("  {}", reason))
+                        .unwrap_or_default(),
+                    Style::default().fg(Color::Green),
+                ),
             ]));
         }
 
@@ -456,7 +463,7 @@ impl SkillSelectorState {
             return;
         }
 
-        let (_, skill) = &self.filtered_skills[self.current_skill_index];
+        let (skill_id, skill) = &self.filtered_skills[self.current_skill_index];
 
         let mut lines: Vec<Line> = vec![
             Line::from(vec![
@@ -467,23 +474,38 @@ impl SkillSelectorState {
                 ),
             ]),
             Line::from(vec![
-                Span::styled("Score: ", Style::default().fg(Color::Cyan)),
-                Span::styled(
-                    skill
-                        .score
-                        .map(|s| format!("{:.0}", s))
-                        .unwrap_or_else(|| "-".to_string()),
-                    Style::default().fg(Color::Yellow),
-                ),
-                Span::styled("  Stars: ", Style::default().fg(Color::Cyan)),
+                Span::styled("Stars: ", Style::default().fg(Color::Cyan)),
                 Span::styled(
                     format!("★{}", skill.stars),
                     Style::default().fg(Color::Yellow),
                 ),
+                Span::styled("  Size: ", Style::default().fg(Color::Cyan)),
+                Span::styled(
+                    format!("~{} tokens", skill.context_size),
+                    Style::default().fg(Color::Yellow),
+                ),
+                Span::styled("  Updated: ", Style::default().fg(Color::Cyan)),
+                Span::styled(
+                    skill.last_updated.clone(),
+                    Style::default().fg(Color::Yellow),
+                ),
             ]),
             Line::from(vec![
-                Span::styled("Domain: ", Style::default().fg(Color::Cyan)),
-                Span::styled(skill.domain.clone(), Style::default().fg(Color::White)),
+                Span::styled("Group: ", Style::default().fg(Color::Cyan)),
+                Span::styled(
+                    self.group_of.get(skill_id).cloned().unwrap_or_default(),
+                    Style::default().fg(Color::White),
+                ),
+            ]),
+            Line::from(vec![
+                Span::styled("Recommended: ", Style::default().fg(Color::Cyan)),
+                Span::styled(
+                    self.reasons
+                        .get(skill_id)
+                        .cloned()
+                        .unwrap_or_else(|| "-".to_string()),
+                    Style::default().fg(Color::Green),
+                ),
             ]),
             Line::from(""),
             Line::from(Span::styled(
@@ -714,7 +736,7 @@ impl SkillSelectorState {
             ])
             .split(f.size());
 
-        self.render_domain_tabs(f, chunks[0]);
+        self.render_group_tabs(f, chunks[0]);
         self.render_status_bar(f, chunks[1]);
 
         let panels = Layout::default()
@@ -773,16 +795,16 @@ impl SkillSelectorState {
                 }
             }
             KeyCode::Left => {
-                if self.domain_index > 0 {
-                    self.domain_index -= 1;
-                    self.update_domain_scroll_offset();
+                if self.group_index > 0 {
+                    self.group_index -= 1;
+                    self.update_group_scroll_offset();
                     self.apply_filters();
                 }
             }
             KeyCode::Right => {
-                if self.domain_index < self.domains.len().saturating_sub(1) {
-                    self.domain_index += 1;
-                    self.update_domain_scroll_offset();
+                if self.group_index < self.groups.len().saturating_sub(1) {
+                    self.group_index += 1;
+                    self.update_group_scroll_offset();
                     self.apply_filters();
                 }
             }
@@ -936,21 +958,21 @@ impl SkillSelectorState {
         }
     }
 
-    fn update_domain_scroll_offset(&mut self) {
-        if self.domains.is_empty() {
+    fn update_group_scroll_offset(&mut self) {
+        if self.groups.is_empty() {
             return;
         }
 
         // Use a reasonable default if visible_count hasn't been calculated yet
-        let visible_count = std::cmp::max(3, self.domain_visible_count);
+        let visible_count = std::cmp::max(3, self.group_visible_count);
         let half = visible_count / 2;
 
-        // Center the selected domain in visible window
-        let ideal_offset = self.domain_index.saturating_sub(half);
+        // Center the selected group in visible window
+        let ideal_offset = self.group_index.saturating_sub(half);
 
-        // Clamp to valid range - ensure last domains accessible
-        let max_offset = self.domains.len().saturating_sub(visible_count);
-        self.domain_scroll_offset = std::cmp::min(ideal_offset, max_offset);
+        // Clamp to valid range - ensure last groups accessible
+        let max_offset = self.groups.len().saturating_sub(visible_count);
+        self.group_scroll_offset = std::cmp::min(ideal_offset, max_offset);
     }
 }
 
@@ -958,6 +980,7 @@ pub struct SkillSelector {
     skills: Vec<(String, Skill)>,
     installed_ids: HashSet<String>,
     global_ids: HashSet<String>,
+    curation: Option<(Curation, HashMap<String, String>, bool)>,
 }
 
 impl SkillSelector {
@@ -970,7 +993,18 @@ impl SkillSelector {
             skills,
             installed_ids,
             global_ids,
+            curation: None,
         }
+    }
+
+    pub fn with_curation(
+        mut self,
+        curation: Curation,
+        reasons: HashMap<String, String>,
+        preselect: bool,
+    ) -> Self {
+        self.curation = Some((curation, reasons, preselect));
+        self
     }
 
     pub fn run(self) -> io::Result<SelectionResult> {
@@ -987,6 +1021,9 @@ impl SkillSelector {
             self.installed_ids.clone(),
             self.global_ids.clone(),
         );
+        if let Some((curation, reasons, preselect)) = self.curation {
+            state = state.with_curation(&curation, reasons, preselect);
+        }
 
         enable_raw_mode()?;
         let mut stdout = io::stdout();

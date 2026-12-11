@@ -132,15 +132,10 @@ fn search_skills(query: Option<String>, verbose: bool) -> Result<()> {
     if !mega_skills.is_empty() {
         println!("Mega-Skills (skill collections):");
         for (id, skill) in mega_skills {
-            let score_text = skill
-                .score
-                .map(|s| format!("{:.0}", s))
-                .unwrap_or_else(|| "-".to_string());
             println!("  [M] {} - {}", skill.name, skill.description);
             if verbose {
                 println!("      ID: {}", id);
                 println!("      Stars: ★{}", skill.stars);
-                println!("      Score: {}", score_text);
                 println!("      Source: {}", skill.source_url);
             }
         }
@@ -149,10 +144,6 @@ fn search_skills(query: Option<String>, verbose: bool) -> Result<()> {
 
     println!("Regular Skills:");
     for (id, skill) in regular_skills {
-        let score_text = skill
-            .score
-            .map(|s| format!("{:.0}", s))
-            .unwrap_or_else(|| "-".to_string());
         println!(
             "  {} - {}",
             skill.name,
@@ -162,7 +153,6 @@ fn search_skills(query: Option<String>, verbose: bool) -> Result<()> {
             println!("      ID: {}", id);
             println!("      Domain: {}", skill.domain);
             println!("      Stars: ★{}", skill.stars);
-            println!("      Score: {}", score_text);
             println!("      Tags: {}", skill.tags.join(", "));
         }
     }

@@ -1,9 +1,14 @@
 pub mod framework;
 pub mod language;
+pub mod recommend;
 pub mod tool_config;
 
 #[cfg(test)]
 mod language_tests;
+#[cfg(test)]
+mod recommend_tests;
+
+pub use recommend::recommend;
 
 use crate::models::ProjectContext;
 use crate::utils::Result;

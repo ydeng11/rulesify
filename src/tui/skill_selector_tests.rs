@@ -18,7 +18,6 @@ mod tests {
             install_action: Some(InstallAction::Copy {
                 folder: id.to_string(),
             }),
-            score: Some(80.0),
             is_mega_skill: false,
             dependencies: Vec::new(),
         }
@@ -36,7 +35,6 @@ mod tests {
             last_updated: "2026-04-21".to_string(),
             tags: vec!["mega-skill".to_string()],
             install_action: Some(InstallAction::mega_skill_copy("skills", name)),
-            score: Some(90.0),
             is_mega_skill: true,
             dependencies: Vec::new(),
         }
@@ -352,54 +350,6 @@ mod tests {
     }
 
     #[test]
-    fn test_skill_selector_state_domains_extracted() {
-        let skills = vec![
-            (
-                "skill-a".to_string(),
-                Skill {
-                    name: "Skill A".to_string(),
-                    description: "Test".to_string(),
-                    source_url: "https://example.com".to_string(),
-                    stars: 100,
-                    commit_sha: "test".to_string(),
-                    context_size: 1000,
-                    domain: "development".to_string(),
-                    last_updated: "2026-04-21".to_string(),
-                    tags: vec!["testing".to_string()],
-                    install_action: None,
-                    score: Some(80.0),
-                    is_mega_skill: false,
-                    dependencies: Vec::new(),
-                },
-            ),
-            (
-                "skill-b".to_string(),
-                Skill {
-                    name: "Skill B".to_string(),
-                    description: "Test".to_string(),
-                    source_url: "https://example.com".to_string(),
-                    stars: 100,
-                    commit_sha: "test".to_string(),
-                    context_size: 1000,
-                    domain: "data".to_string(),
-                    last_updated: "2026-04-21".to_string(),
-                    tags: vec!["testing".to_string()],
-                    install_action: None,
-                    score: Some(80.0),
-                    is_mega_skill: false,
-                    dependencies: Vec::new(),
-                },
-            ),
-        ];
-
-        let state = SkillSelectorState::new(skills, HashSet::new(), HashSet::new());
-
-        assert!(state.domains.contains(&"All".to_string()));
-        assert!(state.domains.contains(&"development".to_string()));
-        assert!(state.domains.contains(&"data".to_string()));
-    }
-
-    #[test]
     fn test_skill_selector_state_tags_extracted() {
         let skills = vec![
             (
@@ -415,7 +365,6 @@ mod tests {
                     last_updated: "2026-04-21".to_string(),
                     tags: vec!["testing".to_string(), "workflow".to_string()],
                     install_action: None,
-                    score: Some(80.0),
                     is_mega_skill: false,
                     dependencies: Vec::new(),
                 },
@@ -433,7 +382,6 @@ mod tests {
                     last_updated: "2026-04-21".to_string(),
                     tags: vec!["testing".to_string()],
                     install_action: None,
-                    score: Some(80.0),
                     is_mega_skill: false,
                     dependencies: Vec::new(),
                 },
@@ -615,5 +563,63 @@ mod tests {
 
         assert!(!state.selected_skill_ids.contains("skill-b"));
         assert!(state.global_ids.contains("skill-b"));
+    }
+
+    #[test]
+    fn curation_groups_tabs_and_preselects_recommendations_on_first_run() {
+        let curation: crate::models::Curation = toml::from_str(
+            r#"
+default = ["tdd"]
+exclude = []
+[[groups]]
+name = "Workflow"
+skills = ["tdd"]
+[[groups]]
+name = "Empty"
+skills = ["not-listed"]
+[[groups]]
+name = "Coding tools"
+skills = ["improve-react", "linear"]
+"#,
+        )
+        .unwrap();
+        let mut popular = make_skill("linear", "linear");
+        popular.stars = 90_000;
+        let skills = vec![
+            ("linear".to_string(), popular),
+            (
+                "improve-react".to_string(),
+                make_skill("improve-react", "improve-react"),
+            ),
+            ("tdd".to_string(), make_skill("tdd", "tdd")),
+        ];
+        let reasons: std::collections::HashMap<String, String> = [
+            ("tdd".to_string(), "default workflow".to_string()),
+            (
+                "improve-react".to_string(),
+                "react in package.json".to_string(),
+            ),
+            ("not-listed".to_string(), "default workflow".to_string()),
+        ]
+        .into_iter()
+        .collect();
+
+        let first = SkillSelectorState::new(skills.clone(), HashSet::new(), HashSet::new())
+            .with_curation(&curation, reasons.clone(), true);
+
+        assert_eq!(first.groups, vec!["All", "Workflow", "Coding tools"]);
+        let order: Vec<_> = first
+            .filtered_skills
+            .iter()
+            .map(|(id, _)| id.as_str())
+            .collect();
+        assert_eq!(order, vec!["improve-react", "tdd", "linear"]);
+        let mut selected: Vec<_> = first.selected_skill_ids.iter().cloned().collect();
+        selected.sort();
+        assert_eq!(selected, vec!["improve-react", "tdd"]);
+
+        let later = SkillSelectorState::new(skills, HashSet::new(), HashSet::new())
+            .with_curation(&curation, reasons, false);
+        assert!(later.selected_skill_ids.is_empty());
     }
 }

@@ -2,10 +2,10 @@ use anyhow::Result;
 use clap::Parser;
 use rulesify::{
     llm::{Classifier, SkillClassification},
-    models::{InstallAction, Registry, RepoMetrics, Skill, SkillMetadata},
-    registry::{GitHubClient, RegistryGenerator, Scorer, SkillParser, SourceRepo},
+    models::{Curation, InstallAction, Registry, Skill, SkillMetadata},
+    registry::{load_curation, GitHubClient, RegistryGenerator, SkillParser, SourceRepo},
 };
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
 
 #[derive(Parser, Debug)]
@@ -26,7 +26,7 @@ async fn fetch_skill(
     client: &GitHubClient,
     source: SourceRepo,
     path: &str,
-    repo_metrics: &RepoMetrics,
+    stars: u32,
 ) -> Result<SkillMetadata> {
     let content = client
         .fetch_file(source.owner(), source.repo(), path)
@@ -38,7 +38,7 @@ async fn fetch_skill(
 
     let source_url = source.source_url_for(&folder);
 
-    let commit_sha = client
+    let commit = client
         .fetch_commit_for_path(source.owner(), source.repo(), &folder)
         .await?;
 
@@ -49,16 +49,23 @@ async fn fetch_skill(
         source_repo: source.full_name(),
         source_folder: folder.clone(),
         source_url,
-        commit_sha,
+        commit_sha: commit.sha,
         tags: parsed.tags,
-        stars: repo_metrics.stars,
+        stars,
         context_size,
         domain: String::new(),
-        last_updated: chrono::Utc::now().format("%Y-%m-%d").to_string(),
+        last_updated: commit_date(commit.date.as_ref()),
         install_action: InstallAction::Copy { folder },
         is_mega_skill: parsed.is_mega_skill,
         dependencies: Vec::new(),
     })
+}
+
+fn commit_date(date: Option<&chrono::DateTime<chrono::Utc>>) -> String {
+    date.copied()
+        .unwrap_or_else(chrono::Utc::now)
+        .format("%Y-%m-%d")
+        .to_string()
 }
 
 fn get_hardcoded_mega_skill_stars(source: SourceRepo) -> Option<u32> {
@@ -70,7 +77,7 @@ fn get_hardcoded_mega_skill_stars(source: SourceRepo) -> Option<u32> {
     }
 }
 
-fn create_synthetic_mega_skill(source: SourceRepo, repo_metrics: &RepoMetrics) -> SkillMetadata {
+fn create_synthetic_mega_skill(source: SourceRepo, stars: u32) -> SkillMetadata {
     let skill_id = source.mega_skill_dest_name().to_string();
     let source_folder = source.mega_skill_source_folder();
     let source_url = format!(
@@ -79,10 +86,10 @@ fn create_synthetic_mega_skill(source: SourceRepo, repo_metrics: &RepoMetrics) -
         source.branch()
     );
 
-    let stars = if repo_metrics.stars == 0 {
+    let stars = if stars == 0 {
         get_hardcoded_mega_skill_stars(source).unwrap_or(1000)
     } else {
-        repo_metrics.stars
+        stars
     };
 
     let (description, install_action, dependencies) = match source {
@@ -136,24 +143,56 @@ fn create_synthetic_mega_skill(source: SourceRepo, repo_metrics: &RepoMetrics) -
     }
 }
 
-fn load_cached_registry(path: &Path) -> HashMap<String, (String, Vec<String>)> {
-    if !path.exists() {
-        return HashMap::new();
-    }
+fn load_previous_registry(path: &Path) -> Registry {
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|content| toml::from_str(&content).ok())
+        .unwrap_or_else(|| Registry {
+            version: 0,
+            updated: String::new(),
+            skills: BTreeMap::new(),
+        })
+}
 
-    let content = std::fs::read_to_string(path).unwrap_or_default();
-    let registry: Registry = toml::from_str(&content).unwrap_or_else(|_| Registry {
-        version: 0,
-        updated: String::new(),
-        skills: HashMap::new(),
-    });
-
+fn cached_classifications(registry: &Registry) -> HashMap<String, (String, Vec<String>)> {
     registry
         .skills
-        .into_iter()
-        .filter(|(_, skill)| !skill.domain.is_empty())
-        .map(|(id, skill)| (id, (skill.domain, skill.tags)))
+        .values()
+        .filter(|skill| !skill.domain.is_empty() && !skill.tags.is_empty())
+        .map(|skill| {
+            (
+                skill.source_url.clone(),
+                (skill.domain.clone(), skill.tags.clone()),
+            )
+        })
         .collect()
+}
+
+fn source_repo_of(skill: &Skill) -> String {
+    skill
+        .source_url
+        .split('/')
+        .skip(3)
+        .take(2)
+        .collect::<Vec<_>>()
+        .join("/")
+}
+
+fn keep_unfetched_skills(
+    final_skills: &mut BTreeMap<String, Skill>,
+    previous: Registry,
+    fetched_sources: &HashSet<String>,
+    curation: &Curation,
+) {
+    for (id, skill) in previous.skills {
+        if final_skills.contains_key(&id)
+            || curation.is_excluded(&id)
+            || fetched_sources.contains(&source_repo_of(&skill))
+        {
+            continue;
+        }
+        final_skills.insert(id, skill);
+    }
 }
 
 fn apply_classification(meta: &mut SkillMetadata, classification: &SkillClassification) {
@@ -162,7 +201,7 @@ fn apply_classification(meta: &mut SkillMetadata, classification: &SkillClassifi
 }
 
 fn apply_cache(meta: &mut SkillMetadata, cached: &HashMap<String, (String, Vec<String>)>) -> bool {
-    if let Some((domain, tags)) = cached.get(&meta.skill_id) {
+    if let Some((domain, tags)) = cached.get(&meta.source_url) {
         if !domain.is_empty() {
             meta.domain = domain.clone();
             meta.tags = tags.clone();
@@ -193,7 +232,7 @@ fn validate_registry_candidate(meta: &SkillMetadata) -> std::result::Result<(), 
     Ok(())
 }
 
-fn insert_valid_skill(final_skills: &mut HashMap<String, Skill>, meta: SkillMetadata, score: f32) {
+fn insert_valid_skill(final_skills: &mut BTreeMap<String, Skill>, meta: SkillMetadata) {
     if let Err(error) = validate_registry_candidate(&meta) {
         log::warn!(
             "Skipping invalid registry candidate '{}': {}",
@@ -203,7 +242,7 @@ fn insert_valid_skill(final_skills: &mut HashMap<String, Skill>, meta: SkillMeta
         return;
     }
 
-    final_skills.insert(meta.skill_id.clone(), meta.to_skill(score));
+    final_skills.insert(meta.skill_id.clone(), meta.to_skill());
 }
 
 #[tokio::main]
@@ -227,55 +266,37 @@ async fn main() -> Result<()> {
         log::warn!("No GH_TOKEN set - using unauthenticated API (60 requests/hr rate limit)");
         GitHubClient::new()
     };
-    let scorer = Scorer::default();
+    let curation = load_curation()?;
 
     let registry_path = Path::new("registry.toml");
+    let previous = load_previous_registry(registry_path);
     let cached = if args.force {
         log::info!("Force flag set - skipping cache");
         HashMap::new()
     } else {
         log::info!("Loading cached registry from {}", registry_path.display());
-        let c = load_cached_registry(registry_path);
+        let c = cached_classifications(&previous);
         log::info!("Found {} cached skill classifications", c.len());
         c
     };
 
-    let mut all_skills: Vec<(SkillMetadata, f32)> = vec![];
-
-    log::info!("Fetching repo metrics for all sources first...");
-    let mut repo_metrics_map: HashMap<String, RepoMetrics> = HashMap::new();
-
-    for source in SourceRepo::all() {
-        match client
-            .fetch_repo_metrics(source.owner(), source.repo())
-            .await
-        {
-            Ok(m) => {
-                log::info!(
-                    "Fetched metrics for {}: {} stars",
-                    source.full_name(),
-                    m.stars
-                );
-                repo_metrics_map.insert(source.full_name(), m);
-            }
-            Err(e) => {
-                log::warn!(
-                    "Failed to fetch repo metrics for {}: {}",
-                    source.full_name(),
-                    e
-                );
-                repo_metrics_map.insert(source.full_name(), RepoMetrics::default());
-            }
-        }
-    }
+    let mut all_skills: Vec<SkillMetadata> = vec![];
+    let mut fetched_sources: HashSet<String> = HashSet::new();
 
     for source in SourceRepo::all() {
         log::info!("Processing {}", source.full_name());
 
-        let repo_metrics = repo_metrics_map
-            .get(&source.full_name())
-            .cloned()
-            .unwrap_or_default();
+        let stars = match client.fetch_repo(source.owner(), source.repo()).await {
+            Ok(info) => info.stargazers_count,
+            Err(e) => {
+                log::warn!(
+                    "Failed to fetch repo info for {}: {}",
+                    source.full_name(),
+                    e
+                );
+                0
+            }
+        };
 
         if source.is_mega_skill_collection() {
             match source {
@@ -284,9 +305,9 @@ async fn main() -> Result<()> {
                 | SourceRepo::GsdSkills
                 | SourceRepo::LeonxlnxTasteSkill => {
                     log::info!("Creating synthetic mega-skill for {}", source.full_name());
-                    let meta = create_synthetic_mega_skill(source, &repo_metrics);
-                    let score = scorer.calculate_for_mega_skill(&meta, &repo_metrics);
-                    all_skills.push((meta, score));
+                    let meta = create_synthetic_mega_skill(source, stars);
+                    fetched_sources.insert(source.full_name());
+                    all_skills.push(meta);
                 }
                 SourceRepo::PbakausImpeccable => {
                     let pattern = source.skill_pattern();
@@ -312,7 +333,7 @@ async fn main() -> Result<()> {
                                     source_url,
                                     commit_sha: String::new(),
                                     tags: parsed.tags,
-                                    stars: repo_metrics.stars,
+                                    stars,
                                     context_size,
                                     domain: "design-and-media".to_string(),
                                     last_updated: chrono::Utc::now().format("%Y-%m-%d").to_string(),
@@ -323,8 +344,8 @@ async fn main() -> Result<()> {
                                     is_mega_skill: true,
                                     dependencies: Vec::new(),
                                 };
-                                let score = scorer.calculate_for_mega_skill(&meta, &repo_metrics);
-                                all_skills.push((meta, score));
+                                fetched_sources.insert(source.full_name());
+                                all_skills.push(meta);
                             }
                             Err(e) => log::warn!("Failed to parse impeccable SKILL.md: {}", e),
                         },
@@ -345,14 +366,14 @@ async fn main() -> Result<()> {
                                 let source_url =
                                     format!("https://github.com/{}/tree/main", source.full_name());
 
-                                let commit_sha = client
+                                let commit = client
                                     .fetch_commit_for_path(
                                         source.owner(),
                                         source.repo(),
                                         "SKILL.md",
                                     )
                                     .await
-                                    .unwrap_or_default();
+                                    .ok();
 
                                 let meta = SkillMetadata {
                                     skill_id,
@@ -361,20 +382,25 @@ async fn main() -> Result<()> {
                                     source_repo: source.full_name(),
                                     source_folder: ".".to_string(),
                                     source_url,
-                                    commit_sha,
+                                    commit_sha: commit
+                                        .as_ref()
+                                        .map(|c| c.sha.clone())
+                                        .unwrap_or_default(),
                                     tags: parsed.tags,
-                                    stars: repo_metrics.stars,
+                                    stars,
                                     context_size,
                                     domain: String::new(),
-                                    last_updated: chrono::Utc::now().format("%Y-%m-%d").to_string(),
+                                    last_updated: commit_date(
+                                        commit.as_ref().and_then(|c| c.date.as_ref()),
+                                    ),
                                     install_action: InstallAction::Copy {
                                         folder: ".".to_string(),
                                     },
                                     is_mega_skill: false,
                                     dependencies: Vec::new(),
                                 };
-                                let score = scorer.calculate_for_skill(&meta, &repo_metrics);
-                                all_skills.push((meta, score));
+                                fetched_sources.insert(source.full_name());
+                                all_skills.push(meta);
                             }
                             Err(e) => {
                                 log::warn!("Failed to parse uncodixfy SKILL.md: {}", e)
@@ -400,14 +426,14 @@ async fn main() -> Result<()> {
                                 let source_url =
                                     format!("https://github.com/{}/tree/main", source.full_name());
 
-                                let commit_sha = client
+                                let commit = client
                                     .fetch_commit_for_path(
                                         source.owner(),
                                         source.repo(),
                                         "SKILL.md",
                                     )
                                     .await
-                                    .unwrap_or_default();
+                                    .ok();
 
                                 let meta = SkillMetadata {
                                     skill_id,
@@ -416,20 +442,25 @@ async fn main() -> Result<()> {
                                     source_repo: source.full_name(),
                                     source_folder: ".".to_string(),
                                     source_url,
-                                    commit_sha,
+                                    commit_sha: commit
+                                        .as_ref()
+                                        .map(|c| c.sha.clone())
+                                        .unwrap_or_default(),
                                     tags: parsed.tags,
-                                    stars: repo_metrics.stars,
+                                    stars,
                                     context_size,
                                     domain: String::new(),
-                                    last_updated: chrono::Utc::now().format("%Y-%m-%d").to_string(),
+                                    last_updated: commit_date(
+                                        commit.as_ref().and_then(|c| c.date.as_ref()),
+                                    ),
                                     install_action: InstallAction::Copy {
                                         folder: ".".to_string(),
                                     },
                                     is_mega_skill: false,
                                     dependencies: Vec::new(),
                                 };
-                                let score = scorer.calculate_for_skill(&meta, &repo_metrics);
-                                all_skills.push((meta, score));
+                                fetched_sources.insert(source.full_name());
+                                all_skills.push(meta);
                             }
                             Err(e) => {
                                 log::warn!(
@@ -458,6 +489,7 @@ async fn main() -> Result<()> {
                 continue;
             }
         };
+        fetched_sources.insert(source.full_name());
 
         for entry in tree.tree.iter().filter(|e| {
             source.matches_pattern(&e.path)
@@ -466,35 +498,45 @@ async fn main() -> Result<()> {
                     .iter()
                     .any(|p| e.path.starts_with(p))
         }) {
-            match fetch_skill(&client, source, &entry.path, &repo_metrics).await {
-                Ok(meta) => {
-                    let score = scorer.calculate_for_skill(&meta, &repo_metrics);
-                    log::debug!("Skill {} scored {:.1}", meta.skill_id, score);
-                    all_skills.push((meta, score));
+            match fetch_skill(&client, source, &entry.path, stars).await {
+                Ok(meta) => all_skills.push(meta),
+                Err(e) => {
+                    log::warn!("Failed to fetch {}: {}", entry.path, e);
+                    fetched_sources.remove(&source.full_name());
                 }
-                Err(e) => log::warn!("Failed to fetch {}: {}", entry.path, e),
             }
         }
     }
 
-    let filtered = scorer.filter_above_threshold(all_skills, SCORE_THRESHOLD);
-    let top = scorer.sort_and_limit(filtered, MAX_SKILLS);
-
+    let found = all_skills.len();
+    let mut seen_ids: HashMap<String, String> = HashMap::new();
+    all_skills.retain(|meta| {
+        if let Some(first) = seen_ids.get(&meta.skill_id) {
+            log::warn!(
+                "Skill id '{}' from {} collides with {}, keeping the first",
+                meta.skill_id,
+                meta.source_url,
+                first
+            );
+            return false;
+        }
+        seen_ids.insert(meta.skill_id.clone(), meta.source_url.clone());
+        !curation.is_excluded(&meta.skill_id)
+    });
     log::info!(
-        "Found {} skills after filtering (threshold: {}, limit: {})",
-        top.len(),
-        SCORE_THRESHOLD,
-        MAX_SKILLS,
+        "Found {} skills, {} after curation exclusions",
+        found,
+        all_skills.len()
     );
 
-    let mut pending_skills: HashMap<String, (SkillMetadata, f32)> = HashMap::new();
+    let mut pending_skills: HashMap<String, SkillMetadata> = HashMap::new();
     let mut skills_to_classify: Vec<(String, String)> = vec![];
-    let mut final_skills: HashMap<String, rulesify::models::Skill> = HashMap::new();
+    let mut final_skills: BTreeMap<String, Skill> = BTreeMap::new();
     let mut cached_count = 0;
 
-    for (mut meta, score) in top {
+    for mut meta in all_skills {
         if meta.is_mega_skill {
-            insert_valid_skill(&mut final_skills, meta, score);
+            insert_valid_skill(&mut final_skills, meta);
             continue;
         }
 
@@ -508,11 +550,11 @@ async fn main() -> Result<()> {
                 meta.domain,
                 meta.tags
             );
-            insert_valid_skill(&mut final_skills, meta, score);
+            insert_valid_skill(&mut final_skills, meta);
         } else {
             log::debug!("Skill {} needs classification (no cache)", meta.skill_id);
             skills_to_classify.push((meta.skill_id.clone(), meta.description.clone()));
-            pending_skills.insert(meta.skill_id.clone(), (meta, score));
+            pending_skills.insert(meta.skill_id.clone(), meta);
         }
     }
 
@@ -549,22 +591,27 @@ async fn main() -> Result<()> {
                 classification.domain,
                 classification.tags
             );
-            if let Some((mut meta, score)) = pending_skills.remove(&skill_id) {
+            if let Some(mut meta) = pending_skills.remove(&skill_id) {
                 apply_classification(&mut meta, &classification);
-                insert_valid_skill(&mut final_skills, meta, score);
+                insert_valid_skill(&mut final_skills, meta);
             }
         }
 
-        for (skill_id, (meta, score)) in pending_skills {
+        for (skill_id, meta) in pending_skills {
             log::warn!("Skill '{}' not classified by LLM, using fallback", skill_id);
             let mut updated_meta = meta;
             updated_meta.domain = "development".to_string();
             updated_meta.tags = vec![];
-            insert_valid_skill(&mut final_skills, updated_meta, score);
+            insert_valid_skill(&mut final_skills, updated_meta);
         }
     }
 
     log::info!("Generated {} skills", final_skills.len());
+    keep_unfetched_skills(&mut final_skills, previous, &fetched_sources, &curation);
+    log::info!(
+        "Kept manually listed and unfetched skills, {} total",
+        final_skills.len()
+    );
 
     let gen = RegistryGenerator::new(1);
     let registry = gen.generate(final_skills);
@@ -573,9 +620,6 @@ async fn main() -> Result<()> {
     log::info!("Written to registry.toml");
     Ok(())
 }
-
-const SCORE_THRESHOLD: f32 = 30.0;
-const MAX_SKILLS: usize = 50;
 
 #[cfg(test)]
 mod tests {
@@ -612,7 +656,7 @@ mod tests {
         let install_action = meta.install_action.clone();
         let mut cached = HashMap::new();
         cached.insert(
-            "handoff".to_string(),
+            source_url.clone(),
             ("productivity".to_string(), vec!["cached-tag".to_string()]),
         );
 
@@ -630,12 +674,69 @@ mod tests {
     }
 
     #[test]
+    fn cache_survives_id_rename_and_skips_fallback_classifications() {
+        let classified = make_meta();
+        let mut fallback = make_meta();
+        fallback.skill_id = "triage".to_string();
+        fallback.source_url =
+            "https://github.com/mattpocock/skills/tree/main/skills/engineering/triage".to_string();
+        fallback.tags = vec![];
+        let mut skills = BTreeMap::new();
+        insert_valid_skill(&mut skills, classified.clone());
+        insert_valid_skill(&mut skills, fallback.clone());
+        let registry = RegistryGenerator::new(1).generate(skills);
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("registry.toml");
+        RegistryGenerator::new(1).write(&registry, &path).unwrap();
+
+        let cached = cached_classifications(&load_previous_registry(&path));
+
+        let mut renamed = classified;
+        renamed.skill_id = "handoff-renamed".to_string();
+        renamed.domain = String::new();
+        assert!(apply_cache(&mut renamed, &cached));
+        assert_eq!(renamed.domain, "development");
+
+        let mut retry = fallback;
+        retry.domain = String::new();
+        assert!(!apply_cache(&mut retry, &cached));
+    }
+
+    #[test]
+    fn skills_deleted_from_a_fetched_source_are_dropped() {
+        let curation: Curation =
+            toml::from_str("default = []\nexclude = [\"retired-manual\"]\ngroups = []").unwrap();
+        let deleted = make_meta();
+        let mut manual = make_meta();
+        manual.source_url = "https://github.com/someone/else/tree/main/skills/x".to_string();
+        let mut retired = manual.clone();
+        retired.skill_id = "retired-manual".to_string();
+        let mut previous = BTreeMap::new();
+        previous.insert("handoff".to_string(), deleted.to_skill());
+        previous.insert("manual".to_string(), manual.to_skill());
+        previous.insert("retired-manual".to_string(), retired.to_skill());
+        let previous = RegistryGenerator::new(1).generate(previous);
+        let fetched: HashSet<String> = ["mattpocock/skills".to_string()].into_iter().collect();
+
+        let mut final_skills = BTreeMap::new();
+        keep_unfetched_skills(&mut final_skills, previous.clone(), &fetched, &curation);
+        assert_eq!(final_skills.keys().collect::<Vec<_>>(), vec!["manual"]);
+
+        let mut final_skills = BTreeMap::new();
+        keep_unfetched_skills(&mut final_skills, previous, &HashSet::new(), &curation);
+        assert_eq!(
+            final_skills.keys().collect::<Vec<_>>(),
+            vec!["handoff", "manual"]
+        );
+    }
+
+    #[test]
     fn test_invalid_copy_candidate_is_skipped() {
         let mut meta = make_meta();
         meta.commit_sha = String::new();
-        let mut final_skills = HashMap::new();
+        let mut final_skills = BTreeMap::new();
 
-        insert_valid_skill(&mut final_skills, meta, 80.0);
+        insert_valid_skill(&mut final_skills, meta);
 
         assert!(final_skills.is_empty());
     }
@@ -643,9 +744,9 @@ mod tests {
     #[test]
     fn test_generated_registry_entry_retains_commit_sha() {
         let meta = make_meta();
-        let mut final_skills = HashMap::new();
+        let mut final_skills = BTreeMap::new();
 
-        insert_valid_skill(&mut final_skills, meta, 80.0);
+        insert_valid_skill(&mut final_skills, meta);
 
         assert_eq!(
             final_skills.get("handoff").unwrap().commit_sha,
