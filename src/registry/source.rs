@@ -93,7 +93,7 @@ impl SourceRepo {
             SourceRepo::MiniMaxSkills => "skills/*/SKILL.md",
             SourceRepo::ObraSuperpowers | SourceRepo::ObraSuperpowersLab => "",
             SourceRepo::GsdSkills => "",
-            SourceRepo::PbakausImpeccable => "source/skills/impeccable/SKILL.md",
+            SourceRepo::PbakausImpeccable => ".claude/skills/impeccable/SKILL.md",
             SourceRepo::CyxzdevUncodixfy => "SKILL.md",
             SourceRepo::LeonxlnxTasteSkill => "",
             SourceRepo::Op7418GuizangSocialCardSkill => "SKILL.md",
@@ -107,7 +107,6 @@ impl SourceRepo {
             SourceRepo::ObraSuperpowers
                 | SourceRepo::ObraSuperpowersLab
                 | SourceRepo::GsdSkills
-                | SourceRepo::PbakausImpeccable
                 | SourceRepo::CyxzdevUncodixfy
                 | SourceRepo::LeonxlnxTasteSkill
         )
@@ -141,7 +140,7 @@ impl SourceRepo {
             | SourceRepo::GsdSkills
             | SourceRepo::LeonxlnxTasteSkill => None,
             SourceRepo::PbakausImpeccable => {
-                if path == "source/skills/impeccable/SKILL.md" {
+                if path == self.skill_pattern() {
                     Some("impeccable".to_string())
                 } else {
                     None
@@ -180,7 +179,6 @@ impl SourceRepo {
             SourceRepo::ObraSuperpowers => "skills",
             SourceRepo::ObraSuperpowersLab => "skills",
             SourceRepo::GsdSkills => "",
-            SourceRepo::PbakausImpeccable => "source/skills",
             SourceRepo::CyxzdevUncodixfy => ".",
             SourceRepo::LeonxlnxTasteSkill => "skills",
             _ => "",
@@ -199,7 +197,6 @@ impl SourceRepo {
             SourceRepo::ObraSuperpowers => "superpowers",
             SourceRepo::ObraSuperpowersLab => "superpowers-lab",
             SourceRepo::GsdSkills => "gsd",
-            SourceRepo::PbakausImpeccable => "impeccable",
             SourceRepo::CyxzdevUncodixfy => "uncodixfy",
             SourceRepo::LeonxlnxTasteSkill => "taste-skill",
             _ => "",

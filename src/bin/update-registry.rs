@@ -309,49 +309,6 @@ async fn main() -> Result<()> {
                     fetched_sources.insert(source.full_name());
                     all_skills.push(meta);
                 }
-                SourceRepo::PbakausImpeccable => {
-                    let pattern = source.skill_pattern();
-                    match client
-                        .fetch_file(source.owner(), source.repo(), pattern)
-                        .await
-                    {
-                        Ok(content) => match SkillParser::parse(&content) {
-                            Ok(parsed) => {
-                                let skill_id = source
-                                    .parse_skill_id(pattern)
-                                    .unwrap_or("impeccable".into());
-                                let context_size = SkillParser::estimate_context_size(&content);
-                                let source_url =
-                                    format!("https://github.com/{}/tree/main/", source.full_name());
-
-                                let meta = SkillMetadata {
-                                    skill_id,
-                                    name: parsed.name,
-                                    description: parsed.description,
-                                    source_repo: source.full_name(),
-                                    source_folder: String::new(),
-                                    source_url,
-                                    commit_sha: String::new(),
-                                    tags: parsed.tags,
-                                    stars,
-                                    context_size,
-                                    domain: "design-and-media".to_string(),
-                                    last_updated: chrono::Utc::now().format("%Y-%m-%d").to_string(),
-                                    install_action: InstallAction::mega_skill_copy(
-                                        "source/skills",
-                                        "impeccable",
-                                    ),
-                                    is_mega_skill: true,
-                                    dependencies: Vec::new(),
-                                };
-                                fetched_sources.insert(source.full_name());
-                                all_skills.push(meta);
-                            }
-                            Err(e) => log::warn!("Failed to parse impeccable SKILL.md: {}", e),
-                        },
-                        Err(e) => log::warn!("Failed to fetch impeccable SKILL.md: {}", e),
-                    }
-                }
                 SourceRepo::CyxzdevUncodixfy => {
                     let pattern = source.skill_pattern();
                     match client

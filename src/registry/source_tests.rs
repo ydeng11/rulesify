@@ -35,12 +35,14 @@ mod tests {
         assert_eq!(gsd.mega_skill_dest_name(), "gsd");
 
         let impeccable = SourceRepo::PbakausImpeccable;
-        assert!(impeccable.is_mega_skill_collection());
+        assert!(!impeccable.is_mega_skill_collection());
         assert_eq!(impeccable.owner(), "pbakaus");
         assert_eq!(impeccable.repo(), "impeccable");
+        assert!(impeccable.matches_pattern(".claude/skills/impeccable/SKILL.md"));
+        assert!(!impeccable.matches_pattern(".cursor/skills/impeccable/SKILL.md"));
         assert_eq!(
-            impeccable.skill_pattern(),
-            "source/skills/impeccable/SKILL.md"
+            impeccable.parse_skill_folder(".claude/skills/impeccable/SKILL.md"),
+            Some(".claude/skills/impeccable".to_string())
         );
 
         let uncodixfy = SourceRepo::CyxzdevUncodixfy;
@@ -79,7 +81,7 @@ mod tests {
         assert_eq!(id, Some("gh-fix-ci".to_string()));
 
         let impeccable = SourceRepo::PbakausImpeccable;
-        let id = impeccable.parse_skill_id("source/skills/impeccable/SKILL.md");
+        let id = impeccable.parse_skill_id(".claude/skills/impeccable/SKILL.md");
         assert_eq!(id, Some("impeccable".to_string()));
 
         let uncodixfy = SourceRepo::CyxzdevUncodixfy;
