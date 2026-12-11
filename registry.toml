@@ -3236,3 +3236,210 @@ type = "copy"
 [skills.improve.install_action.value]
 folder = "skills/improve"
 
+[skills.3d-high-poly-models]
+name = "3d-high-poly-models"
+description = "Create or integrate highly detailed 3D models with smooth silhouettes, believable bevels, and close-up geometry, then prepare runtime LODs and loading."
+source_url = "https://github.com/MengTo/Skills/tree/main/agent-skills/3d/3d-high-poly-models"
+stars = 10059
+commit_sha = "e4330018c2d1074f11bb377ad40323402005e25f"
+context_size = 1436
+domain = "design"
+last_updated = "2026-09-16"
+tags = [
+    "3d-modeling",
+    "high-poly",
+    "lod",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.3d-high-poly-models.install_action]
+type = "copy"
+
+[skills.3d-high-poly-models.install_action.value]
+folder = "agent-skills/3d/3d-high-poly-models"
+
+[skills.3d-modular-buildings]
+name = "3d-modular-buildings"
+description = "Model human-scale modular buildings, facades, entrances, and rooftops that hold up from a distant approach and a walk-up camera."
+source_url = "https://github.com/MengTo/Skills/tree/main/agent-skills/3d/3d-modular-buildings"
+stars = 10059
+commit_sha = "f09f10ba759eb954e99bef401be103df1f5ce7fc"
+context_size = 1021
+domain = "design"
+last_updated = "2026-11-19"
+tags = [
+    "3d-modeling",
+    "architecture",
+    "threejs",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.3d-modular-buildings.install_action]
+type = "copy"
+
+[skills.3d-modular-buildings.install_action.value]
+folder = "agent-skills/3d/3d-modular-buildings"
+
+[skills.model-procedural-3d-cars]
+name = "model-procedural-3d-cars"
+description = "Model a playable car fleet in Three.js from front, side, and rear references on one measured chassis, with traffic detail levels."
+source_url = "https://github.com/MengTo/Skills/tree/main/agent-skills/game-development/model-procedural-3d-cars"
+stars = 10059
+commit_sha = "059d2d4b20f50db3927977994118244d051afb4b"
+context_size = 1318
+domain = "design"
+last_updated = "2026-11-28"
+tags = [
+    "3d-modeling",
+    "procedural",
+    "threejs",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.model-procedural-3d-cars.install_action]
+type = "copy"
+
+[skills.model-procedural-3d-cars.install_action.value]
+folder = "agent-skills/game-development/model-procedural-3d-cars"
+
+[skills.rig-modular-characters]
+name = "rig-modular-characters"
+description = "Turn a character design into a modular animated 3D character with a Blender control rig, baked hair and cloth, and a Three.js viewer."
+source_url = "https://github.com/MengTo/Skills/tree/main/agent-skills/3d/rig-modular-characters"
+stars = 10059
+commit_sha = "01f34ac1041b4a528c9128e99d4daf31133fb646"
+context_size = 2698
+domain = "design"
+last_updated = "2026-12-04"
+tags = [
+    "3d-characters",
+    "rigging",
+    "blender",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.rig-modular-characters.install_action]
+type = "copy"
+
+[skills.rig-modular-characters.install_action.value]
+folder = "agent-skills/3d/rig-modular-characters"
+
+[skills.build-rigged-game-assets]
+name = "build-rigged-game-assets"
+description = "Create, integrate, or audit rigged 3D characters and monsters with skeletons, animation libraries, sockets, equipment, and optimized GLB or FBX files."
+source_url = "https://github.com/MengTo/Skills/tree/main/agent-skills/game-development/build-rigged-game-assets"
+stars = 10059
+commit_sha = "214afbc091e80783b3daa540e38e96de298c06d0"
+context_size = 1939
+domain = "design"
+last_updated = "2026-08-08"
+tags = [
+    "3d-characters",
+    "rigging",
+    "game-assets",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.build-rigged-game-assets.install_action]
+type = "copy"
+
+[skills.build-rigged-game-assets.install_action.value]
+folder = "agent-skills/game-development/build-rigged-game-assets"
+
+[skills.3d-high-resolution-textures]
+name = "3d-high-resolution-textures"
+description = "Build sharp high-resolution PBR materials with the right maps, texel density, UV direction, mipmaps, and progressive delivery."
+source_url = "https://github.com/MengTo/Skills/tree/main/agent-skills/3d/3d-high-resolution-textures"
+stars = 10059
+commit_sha = "e4330018c2d1074f11bb377ad40323402005e25f"
+context_size = 1438
+domain = "design"
+last_updated = "2026-09-16"
+tags = [
+    "pbr-materials",
+    "textures",
+    "uv-mapping",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.3d-high-resolution-textures.install_action]
+type = "copy"
+
+[skills.3d-high-resolution-textures.install_action.value]
+folder = "agent-skills/3d/3d-high-resolution-textures"
+
+[skills.3d-wood-material]
+name = "3d-wood-material"
+description = "Build realistic procedural wood in Three.js with growth rings, pores, end grain, tool marks, and oil, wax, or lacquer finishes."
+source_url = "https://github.com/MengTo/Skills/tree/main/agent-skills/3d/3d-wood-material"
+stars = 10059
+commit_sha = "13285b8169c7ec6853c10f545ebf10a902dfaacd"
+context_size = 2759
+domain = "design"
+last_updated = "2026-09-30"
+tags = [
+    "pbr-materials",
+    "procedural",
+    "threejs",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.3d-wood-material.install_action]
+type = "copy"
+
+[skills.3d-wood-material.install_action.value]
+folder = "agent-skills/3d/3d-wood-material"
+
+[skills.3d-metal-material]
+name = "3d-metal-material"
+description = "Build realistic PBR metal in Three.js, from polished and brushed to aged finishes, lit by an HDR studio environment."
+source_url = "https://github.com/MengTo/Skills/tree/main/agent-skills/3d/3d-metal-material"
+stars = 10059
+commit_sha = "13285b8169c7ec6853c10f545ebf10a902dfaacd"
+context_size = 2570
+domain = "design"
+last_updated = "2026-09-30"
+tags = [
+    "pbr-materials",
+    "metal",
+    "threejs",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.3d-metal-material.install_action]
+type = "copy"
+
+[skills.3d-metal-material.install_action.value]
+folder = "agent-skills/3d/3d-metal-material"
+
+[skills.threejs-towers]
+name = "threejs-towers"
+description = "Generate pagodas, castles, domes, and spires procedurally in Three.js from parameters, and animate them assembling."
+source_url = "https://github.com/MengTo/Skills/tree/main/agent-skills/web-design/threejs-towers"
+stars = 10059
+commit_sha = "22bacc4c4b5094001462d639df553a49a7642770"
+context_size = 2063
+domain = "design"
+last_updated = "2026-08-13"
+tags = [
+    "procedural",
+    "architecture",
+    "threejs",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.threejs-towers.install_action]
+type = "copy"
+
+[skills.threejs-towers.install_action.value]
+folder = "agent-skills/web-design/threejs-towers"
+

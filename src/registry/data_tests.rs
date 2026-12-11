@@ -75,6 +75,51 @@ mod tests {
                 "skills/improve-react",
             ),
             ("improve", "shadcn/improve", "skills/improve"),
+            (
+                "3d-high-poly-models",
+                "MengTo/Skills",
+                "agent-skills/3d/3d-high-poly-models",
+            ),
+            (
+                "3d-modular-buildings",
+                "MengTo/Skills",
+                "agent-skills/3d/3d-modular-buildings",
+            ),
+            (
+                "model-procedural-3d-cars",
+                "MengTo/Skills",
+                "agent-skills/game-development/model-procedural-3d-cars",
+            ),
+            (
+                "rig-modular-characters",
+                "MengTo/Skills",
+                "agent-skills/3d/rig-modular-characters",
+            ),
+            (
+                "build-rigged-game-assets",
+                "MengTo/Skills",
+                "agent-skills/game-development/build-rigged-game-assets",
+            ),
+            (
+                "3d-high-resolution-textures",
+                "MengTo/Skills",
+                "agent-skills/3d/3d-high-resolution-textures",
+            ),
+            (
+                "3d-wood-material",
+                "MengTo/Skills",
+                "agent-skills/3d/3d-wood-material",
+            ),
+            (
+                "3d-metal-material",
+                "MengTo/Skills",
+                "agent-skills/3d/3d-metal-material",
+            ),
+            (
+                "threejs-towers",
+                "MengTo/Skills",
+                "agent-skills/web-design/threejs-towers",
+            ),
         ] {
             let skill = registry
                 .get_skill(id)
