@@ -168,6 +168,44 @@ fn cached_classifications(registry: &Registry) -> HashMap<String, (String, Vec<S
         .collect()
 }
 
+fn resolve_id_collisions(skills: Vec<SkillMetadata>) -> Vec<SkillMetadata> {
+    let mut owners: HashMap<String, String> = HashMap::new();
+    let mut resolved = Vec::with_capacity(skills.len());
+    for mut meta in skills {
+        let owner = meta
+            .source_repo
+            .split('/')
+            .next()
+            .unwrap_or_default()
+            .to_lowercase();
+        if let Some(first_owner) = owners.get(&meta.skill_id) {
+            if *first_owner == owner {
+                log::warn!(
+                    "Skill id '{}' from {} duplicates another {} skill, skipping it",
+                    meta.skill_id,
+                    meta.source_url,
+                    owner
+                );
+                continue;
+            }
+            let namespaced = format!("{}-{}", owner, meta.skill_id);
+            log::info!(
+                "Skill id '{}' from {} is taken, listing it as '{}'",
+                meta.skill_id,
+                meta.source_url,
+                namespaced
+            );
+            meta.skill_id = namespaced;
+            if owners.contains_key(&meta.skill_id) {
+                continue;
+            }
+        }
+        owners.insert(meta.skill_id.clone(), owner);
+        resolved.push(meta);
+    }
+    resolved
+}
+
 fn source_repo_of(skill: &Skill) -> String {
     skill
         .source_url
@@ -466,20 +504,8 @@ async fn main() -> Result<()> {
     }
 
     let found = all_skills.len();
-    let mut seen_ids: HashMap<String, String> = HashMap::new();
-    all_skills.retain(|meta| {
-        if let Some(first) = seen_ids.get(&meta.skill_id) {
-            log::warn!(
-                "Skill id '{}' from {} collides with {}, keeping the first",
-                meta.skill_id,
-                meta.source_url,
-                first
-            );
-            return false;
-        }
-        seen_ids.insert(meta.skill_id.clone(), meta.source_url.clone());
-        !curation.is_excluded(&meta.skill_id)
-    });
+    let mut all_skills = resolve_id_collisions(all_skills);
+    all_skills.retain(|meta| !curation.is_excluded(&meta.skill_id));
     log::info!(
         "Found {} skills, {} after curation exclusions",
         found,
@@ -684,6 +710,50 @@ mod tests {
         assert_eq!(
             final_skills.keys().collect::<Vec<_>>(),
             vec!["handoff", "manual"]
+        );
+    }
+
+    #[test]
+    fn colliding_ids_are_namespaced_across_owners_and_deduped_within_one() {
+        let skill = |repo: &str, folder: &str| {
+            let mut meta = make_meta();
+            meta.skill_id = folder.rsplit('/').next().unwrap().to_string();
+            meta.source_repo = repo.to_string();
+            meta.source_url = format!("https://github.com/{repo}/tree/main/{folder}");
+            meta
+        };
+        let resolved = resolve_id_collisions(vec![
+            skill("anthropics/skills", "skills/pdf"),
+            skill("openai/skills", "skills/.curated/pdf"),
+            skill("openai/skills", "skills/.curated/openai-docs"),
+            skill("openai/skills", "skills/.system/openai-docs"),
+            skill("MiniMax-AI/skills", "skills/pdf"),
+        ]);
+
+        let ids: Vec<_> = resolved
+            .iter()
+            .map(|m| (m.skill_id.as_str(), m.source_url.as_str()))
+            .collect();
+        assert_eq!(
+            ids,
+            vec![
+                (
+                    "pdf",
+                    "https://github.com/anthropics/skills/tree/main/skills/pdf"
+                ),
+                (
+                    "openai-pdf",
+                    "https://github.com/openai/skills/tree/main/skills/.curated/pdf"
+                ),
+                (
+                    "openai-docs",
+                    "https://github.com/openai/skills/tree/main/skills/.curated/openai-docs"
+                ),
+                (
+                    "minimax-ai-pdf",
+                    "https://github.com/MiniMax-AI/skills/tree/main/skills/pdf"
+                ),
+            ]
         );
     }
 

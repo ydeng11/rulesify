@@ -363,7 +363,7 @@ async fn test_install_skill_real_fetch() {
     let cache = ArchiveCache::new();
     let tools = vec!["claude-code".to_string()];
 
-    let results = install_skill(&skill, &tools, Scope::Project, &client, &cache)
+    let results = install_skill(&skill, &skill.name, &tools, Scope::Project, &client, &cache)
         .await
         .unwrap();
 
@@ -397,7 +397,7 @@ async fn test_install_skill_creates_skill_md() {
     let cache = ArchiveCache::new();
     let tools = vec!["claude-code".to_string()];
 
-    let _results = install_skill(&skill, &tools, Scope::Project, &client, &cache)
+    let _results = install_skill(&skill, &skill.name, &tools, Scope::Project, &client, &cache)
         .await
         .unwrap();
 
@@ -437,7 +437,7 @@ async fn test_install_skill_multiple_tools_real() {
         "cursor".to_string(),
     ];
 
-    let results = install_skill(&skill, &tools, Scope::Project, &client, &cache)
+    let results = install_skill(&skill, &skill.name, &tools, Scope::Project, &client, &cache)
         .await
         .unwrap();
 
@@ -472,7 +472,7 @@ async fn test_install_skill_global_scope() {
     let cache = ArchiveCache::new();
     let tools = vec!["claude-code".to_string()];
 
-    let results = install_skill(&skill, &tools, Scope::Global, &client, &cache)
+    let results = install_skill(&skill, &skill.name, &tools, Scope::Global, &client, &cache)
         .await
         .unwrap();
 

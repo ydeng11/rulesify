@@ -85,6 +85,7 @@ pub fn parse_source_url(source_url: &str) -> Result<SkillSource> {
 
 pub async fn install_skill<T: AsRef<str>>(
     skill: &Skill,
+    skill_id: &str,
     tools: &[T],
     scope: Scope,
     _client: &GitHubClient,
@@ -103,7 +104,7 @@ pub async fn install_skill<T: AsRef<str>>(
     let mut results = Vec::new();
 
     for tool in tools {
-        let skill_folder = get_skill_folder(tool.as_ref(), scope, &skill.name);
+        let skill_folder = get_skill_folder(tool.as_ref(), scope, skill_id);
         let result = install_for_tool(
             &resolved.path,
             &entries,

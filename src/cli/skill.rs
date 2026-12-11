@@ -250,7 +250,7 @@ async fn add_skill(id: String, global: bool, agent_mode: bool, _verbose: bool) -
         Some(InstallAction::Copy { .. }) | None => {
             let cache = ArchiveCache::new();
             let client = GitHubClient::new();
-            install_skill(skill, &physical_tools, scope, &client, &cache).await?
+            install_skill(skill, &id, &physical_tools, scope, &client, &cache).await?
         }
         Some(InstallAction::MegaSkillCopy {
             source_folder,
@@ -548,7 +548,7 @@ async fn update_directory_registry(agent_mode: bool, force: bool, verbose: bool)
     let archive_cache = ArchiveCache::new();
     let client = GitHubClient::new();
 
-    for (tool, _id, skill) in &global_updated {
+    for (tool, id, skill) in &global_updated {
         println!("\nUpdating '{}' [{}] (global)...", skill.name, tool);
 
         let results = match &skill.install_action {
@@ -581,6 +581,7 @@ async fn update_directory_registry(agent_mode: bool, force: bool, verbose: bool)
             _ => {
                 install_skill(
                     skill,
+                    id,
                     std::slice::from_ref(&tool),
                     Scope::Global,
                     &client,
@@ -598,7 +599,7 @@ async fn update_directory_registry(agent_mode: bool, force: bool, verbose: bool)
         };
         let tools = config.tools.clone();
         let (physical_tools, _) = resolve_pi_coverage(&tools);
-        for (_id, skill) in &project_updated {
+        for (id, skill) in &project_updated {
             println!("\nUpdating '{}' (project)...", skill.name);
 
             let results = match &skill.install_action {
@@ -631,6 +632,7 @@ async fn update_directory_registry(agent_mode: bool, force: bool, verbose: bool)
                 _ => {
                     install_skill(
                         skill,
+                        id,
                         &physical_tools,
                         Scope::Project,
                         &client,

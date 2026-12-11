@@ -156,6 +156,7 @@ skills = [
     "sentry",
     "setup-pre-commit",
     "skill-creator",
+    "openai-skill-creator",
     "vercel-react-best-practices",
     "webapp-testing",
     "yeet",
@@ -222,6 +223,7 @@ name = "Documents"
 skills = [
     "docx",
     "pdf",
+    "openai-pdf",
     "pptx",
     "xlsx",
     "slide-making-skill",

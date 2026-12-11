@@ -248,7 +248,7 @@ pub async fn run(verbose: bool) -> Result<()> {
                     }
                 }
                 _ => {
-                    match install_skill(skill, &physical_tools, Scope::Project, &client, &cache)
+                    match install_skill(skill, id, &physical_tools, Scope::Project, &client, &cache)
                         .await
                     {
                         Ok(r) => r,
