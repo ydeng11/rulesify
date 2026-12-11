@@ -1,5 +1,5 @@
 version = 1
-updated = "2026-12-06"
+updated = "2026-12-11"
 
 [skills.grilling]
 name = "grilling"
@@ -3004,4 +3004,235 @@ type = "copy"
 folder = "skills/engineering/zoom-out"
 
 
+
+
+[skills.impeccable]
+name = "impeccable"
+description = "Design, critique, audit, polish, and animate frontends, from landing pages and dashboards to native screens and DESIGN.md design systems."
+source_url = "https://github.com/pbakaus/impeccable/tree/main/.claude/skills/impeccable"
+stars = 125109
+commit_sha = "246123e2cff965b81ae1faafcacd793fb3fea470"
+context_size = 1809
+domain = "design"
+last_updated = "2026-12-10"
+tags = [
+    "ui-design",
+    "design-critique",
+    "design-systems",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.impeccable.install_action]
+type = "copy"
+
+[skills.impeccable.install_action.value]
+folder = ".claude/skills/impeccable"
+
+[skills.ui-ux-pro-max]
+name = "ui-ux-pro-max"
+description = "Design and review interfaces using searchable local data on styles, palettes, font pairings, UX guidelines, charts, and stack-specific patterns."
+source_url = "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/main/.claude/skills/ui-ux-pro-max"
+stars = 162268
+commit_sha = "95b29e8302d486bb41278b3e0d3602637d7e059a"
+context_size = 4663
+domain = "design"
+last_updated = "2026-12-10"
+tags = [
+    "ui-design",
+    "color-palettes",
+    "typography",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.ui-ux-pro-max.install_action]
+type = "copy"
+
+[skills.ui-ux-pro-max.install_action.value]
+folder = ".claude/skills/ui-ux-pro-max"
+
+[skills.interface-design]
+name = "interface-design"
+description = "Craft-first design for dashboards, admin panels, SaaS apps, and settings pages, with consistent layout hierarchy, tokens, and states."
+source_url = "https://github.com/Dammyjay93/interface-design/tree/main/.claude/skills/interface-design"
+stars = 6121
+commit_sha = "890d9295acdaf57891a20dc2499abfb4b8529784"
+context_size = 7403
+domain = "design"
+last_updated = "2026-06-20"
+tags = [
+    "dashboards",
+    "product-ui",
+    "design-tokens",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.interface-design.install_action]
+type = "copy"
+
+[skills.interface-design.install_action.value]
+folder = ".claude/skills/interface-design"
+
+[skills.better-ui]
+name = "better-ui"
+description = "Polish surfaces and icons with exact values for border radius, optical alignment, shadows, and icon states."
+source_url = "https://github.com/jakubkrehel/skills/tree/main/skills/better-ui"
+stars = 13969
+commit_sha = "8d4b209ca77781803db4736fc2798f3f265bdca0"
+context_size = 1312
+domain = "design"
+last_updated = "2026-11-18"
+tags = [
+    "ui-polish",
+    "shadows",
+    "icons",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.better-ui.install_action]
+type = "copy"
+
+[skills.better-ui.install_action.value]
+folder = "skills/better-ui"
+
+[skills.improve-animations]
+name = "improve-animations"
+description = "Audit a codebase's animation and motion code read-only, then write prioritized implementation plans for another agent to execute."
+source_url = "https://github.com/emilkowalski/skills/tree/main/skills/improve-animations"
+stars = 64552
+commit_sha = "17a34418ac3085aa806f09be5669100ad13117a5"
+context_size = 2169
+domain = "design"
+last_updated = "2026-12-10"
+tags = [
+    "animation",
+    "motion",
+    "audit",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.improve-animations.install_action]
+type = "copy"
+
+[skills.improve-animations.install_action.value]
+folder = "skills/improve-animations"
+
+[skills.improve-ui]
+name = "improve-ui"
+description = "Audit an existing interface against its own design evidence read-only, then write verified implementation plans for another agent."
+source_url = "https://github.com/ibelick/skills/tree/main/skills/improve-ui"
+stars = 2994
+commit_sha = "1018bb9fe75e137c110331b1839bac86e767180b"
+context_size = 1957
+domain = "design"
+last_updated = "2026-11-30"
+tags = [
+    "ui-audit",
+    "design-systems",
+    "handoff",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.improve-ui.install_action]
+type = "copy"
+
+[skills.improve-ui.install_action.value]
+folder = "skills/improve-ui"
+
+[skills.interaction-design]
+name = "interaction-design"
+description = "Design and build microinteractions, transitions, loading states, and feedback patterns that make UI interactions feel polished."
+source_url = "https://github.com/wshobson/agents/tree/main/plugins/ui-design/skills/interaction-design"
+stars = 43441
+commit_sha = "47a5dbc3f9c2661c6afb13638f80d4a4d4449040"
+context_size = 1893
+domain = "design"
+last_updated = "2026-03-07"
+tags = [
+    "microinteractions",
+    "motion",
+    "loading-states",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.interaction-design.install_action]
+type = "copy"
+
+[skills.interaction-design.install_action.value]
+folder = "plugins/ui-design/skills/interaction-design"
+
+[skills.frontend-ui-engineering]
+name = "frontend-ui-engineering"
+description = "Build production-quality, accessible, responsive UIs with sound component architecture, layouts, and state management."
+source_url = "https://github.com/addyosmani/agent-skills/tree/main/skills/frontend-ui-engineering"
+stars = 124054
+commit_sha = "3d78ead590e6162e741ddb4efb3cc8e28aba10d9"
+context_size = 3143
+domain = "development"
+last_updated = "2026-11-21"
+tags = [
+    "frontend",
+    "accessibility",
+    "responsive-design",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.frontend-ui-engineering.install_action]
+type = "copy"
+
+[skills.frontend-ui-engineering.install_action.value]
+folder = "skills/frontend-ui-engineering"
+
+[skills.improve-react]
+name = "improve-react"
+description = "Audit a React codebase read-only using React Doctor's scan, then write prioritized implementation plans for another agent."
+source_url = "https://github.com/millionco/react-doctor/tree/main/skills/improve-react"
+stars = 15305
+commit_sha = "8c4959bb7400a6d5f21cc35a8d54d0ed7faf6971"
+context_size = 3064
+domain = "development"
+last_updated = "2026-07-21"
+tags = [
+    "react",
+    "performance",
+    "audit",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.improve-react.install_action]
+type = "copy"
+
+[skills.improve-react.install_action.value]
+folder = "skills/improve-react"
+
+[skills.improve]
+name = "improve"
+description = "Audit any codebase read-only for bugs, security, performance, tests, and tech debt, then write handoff plans for another agent."
+source_url = "https://github.com/shadcn/improve/tree/main/skills/improve"
+stars = 12290
+commit_sha = "bd0aff9ca6b5f195ad3dca54a96e3368c65dab67"
+context_size = 3773
+domain = "development"
+last_updated = "2026-06-15"
+tags = [
+    "codebase-audit",
+    "tech-debt",
+    "roadmap",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.improve.install_action]
+type = "copy"
+
+[skills.improve.install_action.value]
+folder = "skills/improve"
 

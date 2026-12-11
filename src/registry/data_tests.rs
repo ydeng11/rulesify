@@ -37,6 +37,44 @@ mod tests {
                 "vercel-labs/agent-browser",
                 "skills/agent-browser",
             ),
+            (
+                "impeccable",
+                "pbakaus/impeccable",
+                ".claude/skills/impeccable",
+            ),
+            (
+                "ui-ux-pro-max",
+                "nextlevelbuilder/ui-ux-pro-max-skill",
+                ".claude/skills/ui-ux-pro-max",
+            ),
+            (
+                "interface-design",
+                "Dammyjay93/interface-design",
+                ".claude/skills/interface-design",
+            ),
+            ("better-ui", "jakubkrehel/skills", "skills/better-ui"),
+            (
+                "improve-animations",
+                "emilkowalski/skills",
+                "skills/improve-animations",
+            ),
+            ("improve-ui", "ibelick/skills", "skills/improve-ui"),
+            (
+                "interaction-design",
+                "wshobson/agents",
+                "plugins/ui-design/skills/interaction-design",
+            ),
+            (
+                "frontend-ui-engineering",
+                "addyosmani/agent-skills",
+                "skills/frontend-ui-engineering",
+            ),
+            (
+                "improve-react",
+                "millionco/react-doctor",
+                "skills/improve-react",
+            ),
+            ("improve", "shadcn/improve", "skills/improve"),
         ] {
             let skill = registry
                 .get_skill(id)
