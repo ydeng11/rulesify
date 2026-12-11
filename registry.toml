@@ -167,11 +167,11 @@ folder = "."
 name = "algorithmic-art"
 description = "Creating algorithmic art using p5.js with seeded randomness and interactive parameter exploration. Use this when users request creating art using code, generative art, algorithmic art, flow fields, or particle systems. Create original algorithmic art rather than copying existing artists' work to avoid copyright violations."
 source_url = "https://github.com/anthropics/skills/tree/main/skills/algorithmic-art"
-stars = 202176
+stars = 206902
 commit_sha = "b9e19e6f44773509fbdd7001d77ff41a49a486c1"
 context_size = 4942
 domain = "design"
-last_updated = "2026-11-29"
+last_updated = "2026-04-20"
 tags = [
     "algorithmic-art",
     "generative-art",
@@ -190,11 +190,11 @@ folder = "skills/algorithmic-art"
 name = "android-native-dev"
 description = "Android native application development and UI design guide. Covers Material Design 3, Kotlin/Compose development, project configuration, accessibility, and build troubleshooting. Read this before Android native application development."
 source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/android-native-dev"
-stars = 13966
+stars = 14004
 commit_sha = "fb18ac5aa161002e5f5fbdd14d7ce65da1cdb270"
 context_size = 7155
 domain = "development"
-last_updated = "2026-12-06"
+last_updated = "2026-03-22"
 tags = [
     "android-development",
     "kotlin",
@@ -213,11 +213,11 @@ folder = "skills/android-native-dev"
 name = "ask-matt"
 description = "Ask which skill or flow fits your situation. A router over the skills in this repo."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/ask-matt"
-stars = 340992
-commit_sha = "f56ededbf47d58775d2f18985744a6b0b7b06cb9"
+stars = 344644
+commit_sha = "e8b5b03b815e17fd51f0f57119fecc01928f5c22"
 context_size = 3155
 domain = "collaboration"
-last_updated = "2026-12-06"
+last_updated = "2026-12-10"
 tags = [
     "skill-router",
     "user-assistance",
@@ -235,11 +235,11 @@ folder = "skills/engineering/ask-matt"
 name = "aspnet-core"
 description = "Build, review, refactor, or architect ASP.NET Core web applications using current official guidance for .NET web development. Use when working on Blazor Web Apps, Razor Pages, MVC, Minimal APIs, controller-based Web APIs, SignalR, gRPC, middleware, dependency injection, configuration, authentication, authorization, testing, performance, deployment, or ASP.NET Core upgrades."
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/aspnet-core"
-stars = 28895
+stars = 29441
 commit_sha = "c207989386b30063bcecaf6b1977d761b244732e"
 context_size = 1386
 domain = "development"
-last_updated = "2026-11-22"
+last_updated = "2026-03-04"
 tags = [
     "web-development",
     "dotnet",
@@ -327,11 +327,11 @@ folder = "agent-skills/game-development/build-rigged-game-assets"
 name = "canvas-design"
 description = "Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the user asks to create a poster, piece of art, design, or other static piece. Create original visual designs, never copying existing artists' work to avoid copyright violations."
 source_url = "https://github.com/anthropics/skills/tree/main/skills/canvas-design"
-stars = 202176
+stars = 206902
 commit_sha = "b9e19e6f44773509fbdd7001d77ff41a49a486c1"
 context_size = 2984
 domain = "design"
-last_updated = "2026-11-29"
+last_updated = "2026-04-20"
 tags = [
     "visual-art",
     "static-design",
@@ -350,11 +350,11 @@ folder = "skills/canvas-design"
 name = "chatgpt-apps"
 description = "Build, scaffold, refactor, and troubleshoot ChatGPT Apps SDK applications that combine an MCP server and widget UI. Use when Codex needs to design tools, register UI resources, wire the MCP Apps bridge or ChatGPT compatibility APIs, apply Apps SDK metadata or CSP or domain settings, or produce a docs-aligned project scaffold. Prefer a docs-first workflow by invoking the openai-docs skill or OpenAI developer docs MCP tools before generating code."
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/chatgpt-apps"
-stars = 28895
+stars = 29441
 commit_sha = "14f4eb1410aca89371166bc7e7a567435f3ace05"
 context_size = 4906
 domain = "development"
-last_updated = "2026-11-22"
+last_updated = "2026-03-24"
 tags = [
     "sdk",
     "ui",
@@ -376,11 +376,11 @@ Reference for the Claude API / Anthropic SDK — model ids, pricing, params, str
 TRIGGER — read BEFORE opening the target file; don't skip because it "looks like a one-liner" — whenever: the prompt names Claude/Anthropic in any form (Claude, Anthropic, Fable, Opus, Sonnet, Haiku, `anthropic`, `@anthropic-ai`, `claude-*`, `us.anthropic.*`, `[1m]`); the user asks about an LLM (pricing/model choice/limits/caching) — never answer from memory; OR the task is LLM-shaped with provider unstated (agent/MCP/tool-definition/multi-agent/RAG/LLM-judge/computer-use; generate/summarize/extract/classify/rewrite/converse over NL; debugging refusals/cutoffs/streaming/tool-calls/tokens).
 SKIP only when another provider is being worked on (overrides all triggers): OpenAI/GPT/Gemini/Llama/Mistral/Cohere/Ollama named in the query; OR `grep -rE 'openai|langchain_openai|google.generativeai|genai|mistralai|cohere|ollama'` over the project hits (run this grep FIRST if no provider named — don't Read the file)."""
 source_url = "https://github.com/anthropics/skills/tree/main/skills/claude-api"
-stars = 202176
-commit_sha = "dbd4588f9e1033efb41dad4bef2f7947c8993d44"
-context_size = 26286
+stars = 206902
+commit_sha = "c82f95bc9d46711013adb11f692bcd915f559ce0"
+context_size = 28745
 domain = "documentation"
-last_updated = "2026-11-29"
+last_updated = "2026-12-04"
 tags = [
     "api-reference",
     "llm-guidance",
@@ -399,11 +399,11 @@ folder = "skills/claude-api"
 name = "cli-creator"
 description = "Build a composable CLI for Codex from API docs, an OpenAPI spec, existing curl examples, an SDK, a web app, an admin tool, or a local script. Use when the user wants Codex to create a command-line tool that can run from any repo, expose composable read/write commands, return stable JSON, manage auth, and pair with a companion skill."
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/cli-creator"
-stars = 28895
+stars = 29441
 commit_sha = "0ed2046f287a92b5f4bcace213dcb3cc5f094cb9"
 context_size = 2625
 domain = "development"
-last_updated = "2026-11-22"
+last_updated = "2026-04-10"
 tags = [
     "cli",
     "command-line",
@@ -422,11 +422,11 @@ folder = "skills/.curated/cli-creator"
 name = "cloudflare-deploy"
 description = "Deploy applications and infrastructure to Cloudflare using Workers, Pages, and related platform services. Use when the user asks to deploy, host, publish, or set up a project on Cloudflare."
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/cloudflare-deploy"
-stars = 28895
+stars = 29441
 commit_sha = "bf9e226541ec801750547acfa8cf761b7c878f27"
 context_size = 1844
 domain = "deployment"
-last_updated = "2026-11-22"
+last_updated = "2026-02-02"
 tags = [
     "cloudflare",
     "application-deployment",
@@ -445,11 +445,11 @@ folder = "skills/.curated/cloudflare-deploy"
 name = "code-review"
 description = """Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to "review since X"."""
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/code-review"
-stars = 340992
+stars = 344644
 commit_sha = "793bb190af8077b579b3d0e1b6dcfc5f41c21f6f"
 context_size = 1676
 domain = "testing"
-last_updated = "2026-12-06"
+last_updated = "2026-12-03"
 tags = [
     "code-standards",
     "spec-compliance",
@@ -467,11 +467,11 @@ folder = "skills/engineering/code-review"
 name = "codebase-design"
 description = "Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/codebase-design"
-stars = 340992
+stars = 344644
 commit_sha = "7739eaed7f8f3915437a8def198a6d0d7206dbc7"
 context_size = 1611
 domain = "design"
-last_updated = "2026-12-06"
+last_updated = "2026-10-29"
 tags = [
     "module-interface",
     "deepening-opportunities",
@@ -484,6 +484,29 @@ type = "copy"
 
 [skills.codebase-design.install_action.value]
 folder = "skills/engineering/codebase-design"
+
+[skills.color-font-skill]
+name = "color-font-skill"
+description = "Choose presentation-ready color palettes and font pairings for PPT/design tasks. Use when users ask for visual theme choices, brand-safe palettes, or font recommendations. Triggers include: 配色, 色板, 字体, color palette, font, PPT配色, 字体搭配."
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/plugins/pptx-plugin/skills/color-font-skill"
+stars = 14004
+commit_sha = "6154dd369918dff47bb0167794a995ceb38bc98a"
+context_size = 1969
+domain = "design"
+last_updated = "2026-03-21"
+tags = [
+    "color-palette",
+    "font-pairing",
+    "presentation-design",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.color-font-skill.install_action]
+type = "copy"
+
+[skills.color-font-skill.install_action.value]
+folder = "plugins/pptx-plugin/skills/color-font-skill"
 
 [skills.consult-advisor]
 name = "consult-advisor"
@@ -500,7 +523,7 @@ tags = [
     "review",
 ]
 is_mega_skill = false
-dependencies = ["python3"]
+dependencies = []
 
 [skills.consult-advisor.install_action]
 type = "copy"
@@ -535,11 +558,11 @@ folder = "skills/content-repurposing"
 name = "define-goal"
 description = "Help the user define a concrete, measurable goal before starting work, especially when they ask to use the goal tool, create a goal, set an objective, clarify success criteria, or turn a fuzzy intention into a quantitative outcome. Use this skill for goal creation and goal refinement only; it does not manage durable snapshots, decision logs, or long-running execution artifacts."
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/define-goal"
-stars = 28895
+stars = 29441
 commit_sha = "b0401f07213a66414d84a65cb50c1d226f99485a"
 context_size = 1411
 domain = "planning-and-orchestration"
-last_updated = "2026-11-22"
+last_updated = "2026-05-21"
 tags = [
     "goal-setting",
     "measurable-objectives",
@@ -554,15 +577,38 @@ type = "copy"
 [skills.define-goal.install_action.value]
 folder = "skills/.curated/define-goal"
 
+[skills.design-style-skill]
+name = "design-style-skill"
+description = "Select a consistent visual design system for PPT slides using radius/spacing style recipes. Use when users ask for overall style direction or component styling consistency. Includes Sharp/Soft/Rounded/Pill recipes, component mappings, typography/spacing rules, and mixing guidance. Triggers: 风格, style, radius, spacing, 圆角, 间距, PPT风格, 视觉风格, design style, component style."
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/plugins/pptx-plugin/skills/design-style-skill"
+stars = 14004
+commit_sha = "6154dd369918dff47bb0167794a995ceb38bc98a"
+context_size = 1550
+domain = "design"
+last_updated = "2026-03-21"
+tags = [
+    "visual-design",
+    "style-consistency",
+    "component-styling",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.design-style-skill.install_action]
+type = "copy"
+
+[skills.design-style-skill.install_action.value]
+folder = "plugins/pptx-plugin/skills/design-style-skill"
+
 [skills.diagnosing-bugs]
 name = "diagnosing-bugs"
 description = 'Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow.'
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs"
-stars = 340992
+stars = 344644
 commit_sha = "f3fc5632f401156837ee3872f14fe33ccf1024ea"
 context_size = 2166
 domain = "testing"
-last_updated = "2026-12-06"
+last_updated = "2026-10-07"
 tags = [
     "bug-diagnosis",
     "performance-regression",
@@ -628,11 +674,11 @@ description = """
 After you give a substantive answer or draft that the user may act on — advice or recommendations, drafted artifacts such as goals, plans, pitches, proposals, or emails, estimates or projections, analysis or interpretation of data, factual claims they may rely on, or a multi-step argument — invoke this skill BEFORE finalizing your reply and then, if it applies, append 2-3 short follow-up questions, each tied to something specific in what you just produced, that help the user check key facts, probe the reasoning or assumptions, and notice missing context. Do this at most once per conversation. Skip it when the user asked a trivial how-to or simple lookup, wants a purely educational explanation, asked you only to format, convert, or assemble a file from content they provided, is writing code they will run, is doing creative writing or casual chat, or already asked you to double-check, cite, or review — the skill file explains these boundaries and the exact output format.
 """
 source_url = "https://github.com/anthropics/skills/tree/main/skills/discernment-nudge"
-stars = 202176
+stars = 206902
 commit_sha = "f379e5ad66e2febc1616cf8d6284666fecbe514e"
 context_size = 2648
 domain = "collaboration"
-last_updated = "2026-11-29"
+last_updated = "2026-08-17"
 tags = [
     "user-engagement",
     "context-check",
@@ -651,11 +697,11 @@ folder = "skills/discernment-nudge"
 name = "doc-coauthoring"
 description = "Guide users through a structured workflow for co-authoring documentation. Use when user wants to write documentation, proposals, technical specs, decision docs, or similar structured content. This workflow helps users efficiently transfer context, refine content through iteration, and verify the doc works for readers. Trigger when user mentions writing docs, creating proposals, drafting specs, or similar documentation tasks."
 source_url = "https://github.com/anthropics/skills/tree/main/skills/doc-coauthoring"
-stars = 202176
+stars = 206902
 commit_sha = "00756142ab04c82a447693cf373c4e0c554d1005"
 context_size = 3953
 domain = "documentation"
-last_updated = "2026-11-29"
+last_updated = "2025-12-04"
 tags = [
     "structured-workflow",
     "co-authoring",
@@ -674,11 +720,11 @@ folder = "skills/doc-coauthoring"
 name = "docx"
 description = "Use this skill whenever the user wants to create, read, edit, or manipulate Word documents (.docx files) or Word templates (.dotx files). Triggers include: any mention of 'Word doc', 'word document', '.docx', '.dotx', or requests to produce professional documents with formatting like tables of contents, headings, page numbers, or letterheads. Also use when extracting or reorganizing content from .docx or .dotx files, inserting or replacing images in documents, performing find-and-replace in Word files, working with tracked changes or comments, or converting content into a polished Word document. If the user asks for a 'report', 'memo', 'letter', 'template', or similar deliverable as a Word or .docx file, use this skill. Do NOT use for PDFs, spreadsheets, Google Docs, or general coding tasks unrelated to document generation."
 source_url = "https://github.com/anthropics/skills/tree/main/skills/docx"
-stars = 202176
+stars = 206902
 commit_sha = "e4bb5d960d87126ff3b3a8af1a104b7db67560ba"
 context_size = 1872
 domain = "development"
-last_updated = "2026-11-29"
+last_updated = "2026-11-16"
 tags = [
     "word-documents",
     "formatting",
@@ -697,11 +743,11 @@ folder = "skills/docx"
 name = "domain-modeling"
 description = "Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/domain-modeling"
-stars = 340992
-commit_sha = "64dedfb8f9e7fa11ecdac4d0a3d11f26feabb390"
+stars = 344644
+commit_sha = "de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e"
 context_size = 856
 domain = "design"
-last_updated = "2026-12-06"
+last_updated = "2026-12-10"
 tags = [
     "domain-model",
     "context-documentation",
@@ -743,11 +789,11 @@ args = ["setup"]
 name = "figma"
 description = "Use the Figma MCP server to fetch design context, screenshots, variables, and assets from Figma, and to translate Figma nodes into production code. Trigger when a task involves Figma URLs, node IDs, design-to-code implementation, or Figma MCP setup and troubleshooting."
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/figma"
-stars = 22128
+stars = 29441
 commit_sha = "736f600bf6ecbc000c04f1d2710b990899f28903"
 context_size = 792
 domain = "design"
-last_updated = "2026-06-14"
+last_updated = "2026-03-25"
 tags = [
     "design-to-code",
     "figma-mcp",
@@ -766,11 +812,11 @@ folder = "skills/.curated/figma"
 name = "figma-code-connect-components"
 description = 'Connects Figma design components to code components using Code Connect mapping tools. Use when user says "code connect", "connect this component to code", "map this component", "link component to code", "create code connect mapping", or wants to establish mappings between Figma designs and code implementations. For canvas writes via `use_figma`, use `figma-use`.'
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/figma-code-connect-components"
-stars = 28895
+stars = 29441
 commit_sha = "736f600bf6ecbc000c04f1d2710b990899f28903"
 context_size = 4190
 domain = "development"
-last_updated = "2026-11-22"
+last_updated = "2026-03-25"
 tags = [
     "figma",
     "code-mapping",
@@ -789,11 +835,11 @@ folder = "skills/.curated/figma-code-connect-components"
 name = "figma-create-design-system-rules"
 description = """Generates custom design system rules for the user's codebase. Use when user says "create design system rules", "generate rules for my project", "set up design rules", "customize design system guidelines", or wants to establish project-specific conventions for Figma-to-code workflows. Requires Figma MCP server connection."""
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/figma-create-design-system-rules"
-stars = 28895
+stars = 29441
 commit_sha = "736f600bf6ecbc000c04f1d2710b990899f28903"
 context_size = 4555
 domain = "design"
-last_updated = "2026-11-22"
+last_updated = "2026-03-25"
 tags = [
     "design-system",
     "rule-generation",
@@ -812,11 +858,11 @@ folder = "skills/.curated/figma-create-design-system-rules"
 name = "figma-create-new-file"
 description = "Create a new blank Figma file. Use when the user wants to create a new Figma design or FigJam file, or when you need a new file before calling use_figma. Handles plan resolution via whoami if needed. Usage — /figma-create-new-file [editorType] [fileName] (e.g. /figma-create-new-file figjam My Whiteboard)"
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/figma-create-new-file"
-stars = 28895
+stars = 29441
 commit_sha = "736f600bf6ecbc000c04f1d2710b990899f28903"
 context_size = 682
 domain = "design"
-last_updated = "2026-11-22"
+last_updated = "2026-03-25"
 tags = [
     "figma",
     "file-creation",
@@ -835,11 +881,11 @@ folder = "skills/.curated/figma-create-new-file"
 name = "figma-generate-design"
 description = "Use this skill alongside figma-use when the task involves translating an application page, view, or multi-section layout into Figma. Triggers: 'write to Figma', 'create in Figma from code', 'push page to Figma', 'take this app/page and build it in Figma', 'create a screen', 'build a landing page in Figma', 'update the Figma screen to match code'. This is the preferred workflow skill whenever the user wants to build or update a full page, screen, or view in Figma from code or a description. Discovers design system components, variables, and styles via search_design_system, imports them, and assembles screens incrementally section-by-section using design system tokens instead of hardcoded values."
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/figma-generate-design"
-stars = 28755
+stars = 29441
 commit_sha = "736f600bf6ecbc000c04f1d2710b990899f28903"
 context_size = 5041
 domain = "design"
-last_updated = "2026-11-15"
+last_updated = "2026-03-25"
 tags = [
     "figma",
     "design-translation",
@@ -858,11 +904,11 @@ folder = "skills/.curated/figma-generate-design"
 name = "figma-generate-library"
 description = "Build or update a professional-grade design system in Figma from a codebase. Use when the user wants to create variables/tokens, build component libraries, set up theming (light/dark modes), document foundations, or reconcile gaps between code and Figma. This skill teaches WHAT to build and in WHAT ORDER — it complements the `figma-use` skill which teaches HOW to call the Plugin API. Both skills should be loaded together."
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/figma-generate-library"
-stars = 27048
+stars = 29441
 commit_sha = "736f600bf6ecbc000c04f1d2710b990899f28903"
 context_size = 4463
 domain = "design"
-last_updated = "2026-09-13"
+last_updated = "2026-03-25"
 tags = [
     "design-system",
     "library-building",
@@ -881,11 +927,11 @@ folder = "skills/.curated/figma-generate-library"
 name = "figma-implement-design"
 description = 'Translates Figma designs into production-ready application code with 1:1 visual fidelity. Use when implementing UI code from Figma files, when user mentions "implement design", "generate code", "implement component", provides Figma URLs, or asks to build components matching Figma specs. For Figma canvas writes via `use_figma`, use `figma-use`.'
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/figma-implement-design"
-stars = 27048
+stars = 29441
 commit_sha = "736f600bf6ecbc000c04f1d2710b990899f28903"
 context_size = 2905
 domain = "development"
-last_updated = "2026-09-13"
+last_updated = "2026-03-25"
 tags = [
     "figma",
     "ui-code",
@@ -904,11 +950,11 @@ folder = "skills/.curated/figma-implement-design"
 name = "figma-use"
 description = "**MANDATORY prerequisite** — you MUST invoke this skill BEFORE every `use_figma` tool call. NEVER call `use_figma` directly without loading this skill first. Skipping it causes common, hard-to-debug failures. Trigger whenever the user wants to perform a write action or a unique read action that requires JavaScript execution in the Figma file context — e.g. create/edit/delete nodes, set up variables or tokens, build components and variants, modify auto-layout or fills, bind variables to properties, or inspect file structure programmatically."
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/figma-use"
-stars = 24645
+stars = 29441
 commit_sha = "736f600bf6ecbc000c04f1d2710b990899f28903"
 context_size = 4449
 domain = "design"
-last_updated = "2026-08-09"
+last_updated = "2026-03-25"
 tags = [
     "figma-context",
     "write-action",
@@ -923,15 +969,41 @@ type = "copy"
 [skills.figma-use.install_action.value]
 folder = "skills/.curated/figma-use"
 
+[skills.flutter-dev]
+name = "flutter-dev"
+description = """
+Flutter cross-platform development guide covering widget patterns, Riverpod/Bloc state management, GoRouter navigation, performance optimization, and platform-specific implementations. Includes const optimization, responsive layouts, testing strategies, and DevTools profiling.
+Use when: building Flutter apps, implementing state management (Riverpod/Bloc), setting up GoRouter navigation, creating custom widgets, optimizing performance, writing widget tests, cross-platform development.
+"""
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/flutter-dev"
+stars = 14004
+commit_sha = "402078747a8e8c1a7beae487e9e2c50c5e9df07e"
+context_size = 1307
+domain = "development"
+last_updated = "2026-04-18"
+tags = [
+    "flutter-development",
+    "state-management",
+    "performance-optimization",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.flutter-dev.install_action]
+type = "copy"
+
+[skills.flutter-dev.install_action.value]
+folder = "skills/flutter-dev"
+
 [skills.frontend-design]
 name = "frontend-design"
 description = "Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't read as templated defaults."
 source_url = "https://github.com/anthropics/skills/tree/main/skills/frontend-design"
-stars = 202176
+stars = 206902
 commit_sha = "41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f"
 context_size = 2347
 domain = "design"
-last_updated = "2026-11-29"
+last_updated = "2026-09-03"
 tags = [
     "ui-design",
     "visual-aesthetics",
@@ -945,6 +1017,36 @@ type = "copy"
 
 [skills.frontend-design.install_action.value]
 folder = "skills/frontend-design"
+
+[skills.frontend-dev]
+name = "frontend-dev"
+description = """
+Full-stack frontend development combining premium UI design, cinematic animations,
+AI-generated media assets, persuasive copywriting, and visual art. Builds complete,
+visually striking web pages with real media, advanced motion, and compelling copy.
+Use when: building landing pages, marketing sites, product pages, dashboards,
+generating media assets (image/video/audio/music), writing conversion copy,
+creating generative art, or implementing cinematic scroll animations.
+"""
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/frontend-dev"
+stars = 14004
+commit_sha = "3584c0a6f26fc004f3be299c02e134cb9f43e84e"
+context_size = 5236
+domain = "development"
+last_updated = "2026-11-10"
+tags = [
+    "frontend-development",
+    "ui-design",
+    "copywriting",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.frontend-dev.install_action]
+type = "copy"
+
+[skills.frontend-dev.install_action.value]
+folder = "skills/frontend-dev"
 
 [skills.frontend-ui-engineering]
 name = "frontend-ui-engineering"
@@ -969,15 +1071,47 @@ type = "copy"
 [skills.frontend-ui-engineering.install_action.value]
 folder = "skills/frontend-ui-engineering"
 
+[skills.fullstack-dev]
+name = "fullstack-dev"
+description = """
+Full-stack backend architecture and frontend-backend integration guide.
+TRIGGER when: building a full-stack app, creating REST API with frontend, scaffolding backend service,
+building todo app, building CRUD app, building real-time app, building chat app,
+Express + React, Next.js API, Node.js backend, Python backend, Go backend,
+designing service layers, implementing error handling, managing config/auth,
+setting up API clients, implementing auth flows, handling file uploads,
+adding real-time features (SSE/WebSocket), hardening for production.
+DO NOT TRIGGER when: pure frontend UI work, pure CSS/styling, database schema only.
+"""
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/fullstack-dev"
+stars = 14004
+commit_sha = "d35bfead71c1c749dc6e1f8c35e97e2e0f086cb1"
+context_size = 8702
+domain = "development"
+last_updated = "2026-03-17"
+tags = [
+    "fullstack-development",
+    "api-integration",
+    "backend-architecture",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.fullstack-dev.install_action]
+type = "copy"
+
+[skills.fullstack-dev.install_action.value]
+folder = "skills/fullstack-dev"
+
 [skills.gh-address-comments]
 name = "gh-address-comments"
 description = "Help address review/issue comments on the open GitHub PR for the current branch using gh CLI; verify gh auth first and prompt the user to authenticate if not logged in."
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/gh-address-comments"
-stars = 22128
+stars = 29441
 commit_sha = "77963424cd7687fd52e5fcfdd3f08d826ab9b1ab"
 context_size = 319
 domain = "collaboration"
-last_updated = "2026-06-14"
+last_updated = "2026-02-02"
 tags = [
     "github-pr",
     "comment-management",
@@ -996,11 +1130,11 @@ folder = "skills/.curated/gh-address-comments"
 name = "gh-fix-ci"
 description = "Use when a user asks to debug or fix failing GitHub PR checks that run in GitHub Actions; use `gh` to inspect checks and logs, summarize failure context, draft a fix plan, and implement only after explicit approval. Treat external providers (for example Buildkite) as out of scope and report only the details URL."
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/gh-fix-ci"
-stars = 22128
+stars = 29441
 commit_sha = "77963424cd7687fd52e5fcfdd3f08d826ab9b1ab"
 context_size = 912
 domain = "testing"
-last_updated = "2026-06-14"
+last_updated = "2026-02-02"
 tags = [
     "ci-debugging",
     "github-actions",
@@ -1015,15 +1149,43 @@ type = "copy"
 [skills.gh-fix-ci.install_action.value]
 folder = "skills/.curated/gh-fix-ci"
 
+[skills.gif-sticker-maker]
+name = "gif-sticker-maker"
+description = """
+Convert photos (people, pets, objects, logos) into 4 animated GIF stickers with captions.
+Use when: user wants to create cartoon stickers, GIF expressions, emoji packs, animated avatars,
+or convert photos to Funko Pop / Pop Mart blind box style animations.
+Triggers: sticker, GIF, cartoon, emoji, expression pack, avatar animation.
+"""
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/gif-sticker-maker"
+stars = 14004
+commit_sha = "34c6cf05d7a2b68076bafa00e6f360bc9506bba6"
+context_size = 1251
+domain = "development"
+last_updated = "2026-03-26"
+tags = [
+    "gif-creation",
+    "animated-sticker",
+    "photo-conversion",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.gif-sticker-maker.install_action]
+type = "copy"
+
+[skills.gif-sticker-maker.install_action.value]
+folder = "skills/gif-sticker-maker"
+
 [skills.git-guardrails-claude-code]
 name = "git-guardrails-claude-code"
 description = "Set up Claude Code hooks to block dangerous git commands (push, reset --hard, clean, branch -D, etc.) before they execute. Use when user wants to prevent destructive git operations, add git safety hooks, or block git push/reset in Claude Code."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/misc/git-guardrails-claude-code"
-stars = 340992
+stars = 344644
 commit_sha = "321658273cb1d20b76026717d027d505790106d4"
 context_size = 578
 domain = "security"
-last_updated = "2026-12-06"
+last_updated = "2026-08-19"
 tags = [
     "git-safety",
     "hooks",
@@ -1042,11 +1204,11 @@ folder = "skills/misc/git-guardrails-claude-code"
 name = "grill-me"
 description = "A relentless interview to sharpen a plan or design."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/productivity/grill-me"
-stars = 340992
+stars = 344644
 commit_sha = "fcf0071560d32913c9d4f820e0d7ca467c881619"
 context_size = 39
 domain = "collaboration"
-last_updated = "2026-12-06"
+last_updated = "2026-08-15"
 tags = [
     "interview",
     "planning",
@@ -1065,11 +1227,11 @@ folder = "skills/productivity/grill-me"
 name = "grill-with-docs"
 description = "A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/grill-with-docs"
-stars = 340992
+stars = 344644
 commit_sha = "447ca70872026d5b79d6073a546dac082117fed7"
 context_size = 61
 domain = "documentation"
-last_updated = "2026-12-06"
+last_updated = "2026-08-15"
 tags = [
     "plan-sharpening",
     "documentation-creation",
@@ -1087,11 +1249,11 @@ folder = "skills/engineering/grill-with-docs"
 name = "grilling"
 description = "Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling"
-stars = 340992
-commit_sha = "72188b29f453b07d5759c56e303e1542cb1cea92"
-context_size = 474
+stars = 344644
+commit_sha = "1fffdf0c54d934d4cde43044cdf7477ec5284dfd"
+context_size = 480
 domain = "collaboration"
-last_updated = "2026-12-06"
+last_updated = "2026-12-09"
 tags = [
     "stress-test",
     "discussion",
@@ -1110,11 +1272,11 @@ folder = "skills/productivity/grilling"
 name = "gsd"
 description = "Get Shit Done - A comprehensive project management system for solo developers using Claude agents. Spec-driven development with context engineering and meta-prompting."
 source_url = "https://github.com/gsd-build/get-shit-done/tree/main/"
-stars = 64593
+stars = 64061
 commit_sha = ""
 context_size = 0
 domain = "development"
-last_updated = "2026-09-06"
+last_updated = "2026-12-11"
 tags = ["mega-skill"]
 is_mega_skill = true
 dependencies = [
@@ -1133,11 +1295,11 @@ args = ["@latest"]
 name = "guizang-social-card-skill"
 description = "Generate Guizang-style social card image sets, Live Photo motion cards, material-first Live Photo puzzle layouts, triple Live Photo collages, long-video-to-Live-Photo treatments, and WeChat official account cover pairs from articles, scripts, screenshots, product notes, subtitles, photos, or user-supplied videos. Use when the user asks for 小红书图文, Rednote/Xiaohongshu images, social cards, carousel images, 3:4 covers, Live Photo, 实况照片, 单视频实况拼图, 二宫格实况拼图, 三连实况拼图, 四宫格实况拼图, 微信公众号封面, WeChat 21:9 + 1:1 covers, Swiss Style, or magazine-style social images."
 source_url = "https://github.com/op7418/guizang-social-card-skill/tree/main/SKILL.md"
-stars = 8222
+stars = 8481
 commit_sha = "907620d9e1c9fafc3aeed2c507cbd6332b83098d"
 context_size = 8367
 domain = "design"
-last_updated = "2026-11-22"
+last_updated = "2026-10-30"
 tags = [
     "html-template",
     "wechat",
@@ -1162,11 +1324,11 @@ folder = "SKILL.md"
 name = "handoff"
 description = "Compact the current conversation into a handoff document for another agent to pick up."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff"
-stars = 340992
+stars = 344644
 commit_sha = "4536c43243015826ff5a107fa6379f3f2419ae6c"
 context_size = 284
 domain = "documentation"
-last_updated = "2026-12-06"
+last_updated = "2026-12-05"
 tags = [
     "handoff",
     "brief",
@@ -1251,6 +1413,29 @@ type = "copy"
 [skills.hyperframes.install_action.value]
 folder = "skills/hyperframes"
 
+[skills.imagegen]
+name = "imagegen"
+description = "Generate or edit raster images when the task benefits from AI-created bitmap visuals such as photos, illustrations, textures, sprites, mockups, or transparent-background cutouts. Use when Codex should create a brand-new image, transform an existing image, or derive visual variants from references, and the output should be a bitmap asset rather than repo-native code or vector. Do not use when the task is better handled by editing existing SVG/vector/code-native assets, extending an established icon or logo system, or building the visual directly in HTML/CSS/canvas."
+source_url = "https://github.com/openai/skills/tree/main/skills/.system/imagegen"
+stars = 29441
+commit_sha = "e6afb0d74cc75d220df2faf3dd6c635c2dc6a108"
+context_size = 4051
+domain = "development"
+last_updated = "2026-04-15"
+tags = [
+    "image-generation",
+    "bitmap-editing",
+    "visual-assets",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.imagegen.install_action]
+type = "copy"
+
+[skills.imagegen.install_action.value]
+folder = "skills/.system/imagegen"
+
 [skills.impeccable]
 name = "impeccable"
 description = "Design, critique, audit, polish, and animate frontends, from landing pages and dashboards to native screens and DESIGN.md design systems."
@@ -1278,11 +1463,11 @@ folder = ".claude/skills/impeccable"
 name = "implement"
 description = "Implement a piece of work based on a spec or set of tickets."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/implement"
-stars = 340992
+stars = 344644
 commit_sha = "f56ededbf47d58775d2f18985744a6b0b7b06cb9"
 context_size = 168
 domain = "development"
-last_updated = "2026-12-06"
+last_updated = "2026-12-04"
 tags = [
     "feature-implementation",
     "task-based",
@@ -1300,11 +1485,11 @@ folder = "skills/engineering/implement"
 name = "implement-spec"
 description = "Implement the result of /to-spec and /to-tickets in code."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/implement-spec"
-stars = 340992
+stars = 344644
 commit_sha = "f72828b1963140a33111a18bb3c4c64ebac305bc"
 context_size = 746
 domain = "development"
-last_updated = "2026-12-06"
+last_updated = "2026-12-05"
 tags = [
     "spec-implementation",
     "coding",
@@ -1368,11 +1553,11 @@ folder = "skills/improve-animations"
 name = "improve-codebase-architecture"
 description = "Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/improve-codebase-architecture"
-stars = 340992
+stars = 344644
 commit_sha = "1429e4df7b36da88b03123bbe70dd62bb512bc18"
 context_size = 1491
 domain = "design"
-last_updated = "2026-12-06"
+last_updated = "2026-12-04"
 tags = [
     "architecture-scan",
     "visual-report",
@@ -1478,15 +1663,41 @@ type = "copy"
 [skills.interface-design.install_action.value]
 folder = ".claude/skills/interface-design"
 
+[skills.ios-application-dev]
+name = "ios-application-dev"
+description = """
+iOS application development guide covering UIKit, SnapKit, and SwiftUI. Includes touch targets, safe areas, navigation patterns, Dynamic Type, Dark Mode, accessibility, collection views, common UI components, and SwiftUI design guidelines. For detailed references on specific topics, see the reference files.
+Use when: developing iOS apps, implementing UI, reviewing iOS code, working with UIKit/SnapKit/SwiftUI layouts, building iPhone interfaces, Swift mobile development, Apple HIG compliance, iOS accessibility implementation.
+"""
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/ios-application-dev"
+stars = 14004
+commit_sha = "815a0523248b27ce610ceb6cfc0358f9533e776a"
+context_size = 1801
+domain = "development"
+last_updated = "2026-03-23"
+tags = [
+    "ios-development",
+    "swiftui",
+    "uikit",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.ios-application-dev.install_action]
+type = "copy"
+
+[skills.ios-application-dev.install_action.value]
+folder = "skills/ios-application-dev"
+
 [skills.jupyter-notebook]
 name = "jupyter-notebook"
 description = "Use when the user asks to create, scaffold, or edit Jupyter notebooks (`.ipynb`) for experiments, explorations, or tutorials; prefer the bundled templates and run the helper script `new_notebook.py` to generate a clean starting notebook."
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/jupyter-notebook"
-stars = 22128
+stars = 29441
 commit_sha = "77963424cd7687fd52e5fcfdd3f08d826ab9b1ab"
 context_size = 1038
 domain = "development"
-last_updated = "2026-06-14"
+last_updated = "2026-02-02"
 tags = [
     "notebook-creation",
     "data-exploration",
@@ -1505,11 +1716,11 @@ folder = "skills/.curated/jupyter-notebook"
 name = "linear"
 description = "Manage issues, projects & team workflows in Linear. Use when the user wants to read, create or updates tickets in Linear."
 source_url = "https://github.com/openai/skills/tree/main/skills/.curated/linear"
-stars = 22128
+stars = 29441
 commit_sha = "77963424cd7687fd52e5fcfdd3f08d826ab9b1ab"
 context_size = 1238
 domain = "collaboration"
-last_updated = "2026-06-14"
+last_updated = "2026-02-02"
 tags = [
     "task-management",
     "issue-tracking",
@@ -1552,11 +1763,11 @@ dest_name = "linkedin-skills"
 name = "mcp-builder"
 description = "Guide for creating high-quality MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. Use when building MCP servers to integrate external APIs or services, whether in Python (FastMCP) or Node/TypeScript (MCP SDK)."
 source_url = "https://github.com/anthropics/skills/tree/main/skills/mcp-builder"
-stars = 169596
-commit_sha = "b9e19e6f44773509fbdd7001d77ff41a49a486c1"
-context_size = 2273
+stars = 206902
+commit_sha = "ca45fc496a3436251f191354091d557da31c15b5"
+context_size = 2782
 domain = "development"
-last_updated = "2026-08-16"
+last_updated = "2026-10-28"
 tags = [
     "api-integration",
     "tool-development",
@@ -1571,15 +1782,38 @@ type = "copy"
 [skills.mcp-builder.install_action.value]
 folder = "skills/mcp-builder"
 
+[skills.migrate-to-codex]
+name = "migrate-to-codex"
+description = "Migrate supported instruction files, skills, agents, and MCP config into Codex project and global files."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/migrate-to-codex"
+stars = 29441
+commit_sha = "45d05d75363abf13f99d09e899d61e07b8010685"
+context_size = 1984
+domain = "deployment"
+last_updated = "2026-05-01"
+tags = [
+    "file-migration",
+    "codex",
+    "configuration",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.migrate-to-codex.install_action]
+type = "copy"
+
+[skills.migrate-to-codex.install_action.value]
+folder = "skills/.curated/migrate-to-codex"
+
 [skills.migrate-to-shoehorn]
 name = "migrate-to-shoehorn"
 description = "Migrate test files from `as` type assertions to @total-typescript/shoehorn. Use when user mentions shoehorn, wants to replace `as` in tests, or needs partial test data."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/misc/migrate-to-shoehorn"
-stars = 340992
+stars = 344644
 commit_sha = "697d4ce9742da558fd1ba6697c8e9775e2e302dd"
 context_size = 698
 domain = "development"
-last_updated = "2026-12-06"
+last_updated = "2026-07-13"
 tags = [
     "migration",
     "testing",
@@ -1593,6 +1827,152 @@ type = "copy"
 
 [skills.migrate-to-shoehorn.install_action.value]
 folder = "skills/misc/migrate-to-shoehorn"
+
+[skills.minimax-docx]
+name = "minimax-docx"
+description = """
+Professional DOCX document creation, editing, and formatting using OpenXML SDK (.NET). Three pipelines: (A) create new documents from scratch, (B) fill/edit content in existing documents, (C) apply template formatting with XSD validation gate-check. MUST use this skill whenever the user wants to produce, modify, or format a Word document — including when they say "write a report", "draft a proposal", "make a contract", "fill in this form", "reformat to match this template", or any task whose final output is a .docx file. Even if the user doesn't mention "docx" explicitly, if the task implies a printable/formal document, use this skill.
+"""
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/minimax-docx"
+stars = 14004
+commit_sha = "ce4855d12931f58514c21ba22b76b8e36a4b1668"
+context_size = 3954
+domain = "documentation"
+last_updated = "2026-03-23"
+tags = [
+    "document-creation",
+    "word-formatting",
+    "openxml",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.minimax-docx.install_action]
+type = "copy"
+
+[skills.minimax-docx.install_action.value]
+folder = "skills/minimax-docx"
+
+[skills.minimax-multimodal-toolkit]
+name = "minimax-multimodal-toolkit"
+description = "Use mmx to generate text, images, video, and speech, and to transcribe audio, via the MiniMax AI platform. Use when the user wants to create media content, chat with MiniMax models, transcribe audio to text, perform web search, or manage MiniMax API resources from the terminal."
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/minimax-multimodal-toolkit"
+stars = 14004
+commit_sha = "7e8da8498187f8d504fdb1e810bfac01ad154d32"
+context_size = 3597
+domain = "development"
+last_updated = "2026-11-10"
+tags = [
+    "media-creation",
+    "transcription",
+    "api-management",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.minimax-multimodal-toolkit.install_action]
+type = "copy"
+
+[skills.minimax-multimodal-toolkit.install_action.value]
+folder = "skills/minimax-multimodal-toolkit"
+
+[skills.minimax-music-gen]
+name = "minimax-music-gen"
+description = """
+Use when user wants to generate music, songs, or audio tracks. Triggers on any request involving music creation, song writing, lyrics generation, audio production, or covers. Also triggers when user provides lyrics and wants them turned into a song, or describes a mood/scene and wants background music. Supports multilingual triggers — match equivalent phrases in any language. Do NOT use for music playback of existing files, music theory questions, or music recommendation without generation.
+"""
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/minimax-music-gen"
+stars = 14004
+commit_sha = "a7bb7f2278ab00b623146a2a72d64555115f1478"
+context_size = 3514
+domain = "development"
+last_updated = "2026-04-11"
+tags = [
+    "music-generation",
+    "song-writing",
+    "audio-production",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.minimax-music-gen.install_action]
+type = "copy"
+
+[skills.minimax-music-gen.install_action.value]
+folder = "skills/minimax-music-gen"
+
+[skills.minimax-music-playlist]
+name = "minimax-music-playlist"
+description = """
+Generate personalized music playlists by analyzing the user's music taste and generation feedback history. Triggers on any request involving playlist generation, music taste profiling, or personalized music recommendations. Supports multilingual triggers — match equivalent phrases in any language.
+"""
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/minimax-music-playlist"
+stars = 14004
+commit_sha = "62870bece6d63c2e2fbd92f6c03ae26c4ee5cf8f"
+context_size = 3205
+domain = "data"
+last_updated = "2026-04-13"
+tags = [
+    "playlist-generation",
+    "music-recommendation",
+    "taste-profiling",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.minimax-music-playlist.install_action]
+type = "copy"
+
+[skills.minimax-music-playlist.install_action.value]
+folder = "skills/minimax-music-playlist"
+
+[skills.minimax-pdf]
+name = "minimax-pdf"
+description = """
+Use this skill when visual quality and design identity matter for a PDF. CREATE (generate from scratch): "make a PDF", "generate a report", "write a proposal", "create a resume", "beautiful PDF", "professional document", "cover page", "polished PDF", "client-ready document". FILL (complete form fields): "fill in the form", "fill out this PDF", "complete the form fields", "write values into PDF", "what fields does this PDF have". REFORMAT (apply design to an existing doc): "reformat this document", "apply our style", "convert this Markdown/text to PDF", "make this doc look good", "re-style this PDF". This skill uses a token-based design system: color, typography, and spacing are derived from the document type and flow through every page. The output is print-ready. Prefer this skill when appearance matters, not just when any PDF output is needed.
+"""
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/minimax-pdf"
+stars = 14004
+commit_sha = "4006c2661305ed221f957a08e1d3429cb525de67"
+context_size = 2156
+domain = "design"
+last_updated = "2026-03-21"
+tags = [
+    "pdf-generation",
+    "document-design",
+    "professional-output",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.minimax-pdf.install_action]
+type = "copy"
+
+[skills.minimax-pdf.install_action.value]
+folder = "skills/minimax-pdf"
+
+[skills.minimax-xlsx]
+name = "minimax-xlsx"
+description = "Open, create, read, analyze, edit, or validate Excel/spreadsheet files (.xlsx, .xlsm, .csv, .tsv). Use when the user asks to create, build, modify, analyze, read, validate, or format any Excel spreadsheet, financial model, pivot table, or tabular data file. Covers: creating new xlsx from scratch, reading and analyzing existing files, editing existing xlsx with zero format loss, formula recalculation and validation, and applying professional financial formatting standards. Triggers on 'spreadsheet', 'Excel', '.xlsx', '.csv', 'pivot table', 'financial model', 'formula', or any request to produce tabular data in Excel format."
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/minimax-xlsx"
+stars = 14004
+commit_sha = "e674758f8780c1bf0f40175d8d9188af45d9546c"
+context_size = 2099
+domain = "data"
+last_updated = "2026-03-22"
+tags = [
+    "spreadsheet-creation",
+    "data-validation",
+    "financial-modeling",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.minimax-xlsx.install_action]
+type = "copy"
+
+[skills.minimax-xlsx.install_action.value]
+folder = "skills/minimax-xlsx"
 
 [skills.model-procedural-3d-cars]
 name = "model-procedural-3d-cars"
@@ -1616,6 +1996,144 @@ type = "copy"
 
 [skills.model-procedural-3d-cars.install_action.value]
 folder = "agent-skills/game-development/model-procedural-3d-cars"
+
+[skills.music-collection-curator]
+name = "music-collection-curator"
+description = "Curate an artist's local music release folders into a valuable, less redundant collection. Research editions and discography gaps, explain which albums, compilations, EPs, singles, and live releases to retain, and optionally copy selected whole releases into an organized collection. Use for collection assessment or building a curated library, not ordinary tagging or playlist generation."
+source_url = "https://github.com/ydeng11/agentskills/tree/main/skills/music-collection-curator"
+stars = 0
+commit_sha = "90f8080c54e46346f68a0cd63ebb1527a172420c"
+context_size = 1712
+domain = "collaboration"
+last_updated = "2026-09-09"
+tags = [
+    "music-curation",
+    "collection-assessment",
+    "discography-research",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.music-collection-curator.install_action]
+type = "copy"
+
+[skills.music-collection-curator.install_action.value]
+folder = "skills/music-collection-curator"
+
+[skills.netlify-deploy]
+name = "netlify-deploy"
+description = "Deploy web projects to Netlify using the Netlify CLI (`npx netlify`). Use when the user asks to deploy, host, publish, or link a site/repo on Netlify, including preview and production deploys."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/netlify-deploy"
+stars = 29441
+commit_sha = "bf9e226541ec801750547acfa8cf761b7c878f27"
+context_size = 1752
+domain = "deployment"
+last_updated = "2026-02-02"
+tags = [
+    "web-hosting",
+    "netlify-cli",
+    "site-publishing",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.netlify-deploy.install_action]
+type = "copy"
+
+[skills.netlify-deploy.install_action.value]
+folder = "skills/.curated/netlify-deploy"
+
+[skills.notion-knowledge-capture]
+name = "notion-knowledge-capture"
+description = "Capture conversations and decisions into structured Notion pages; use when turning chats/notes into wiki entries, how-tos, decisions, or FAQs with proper linking."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/notion-knowledge-capture"
+stars = 29441
+commit_sha = "77963424cd7687fd52e5fcfdd3f08d826ab9b1ab"
+context_size = 829
+domain = "documentation"
+last_updated = "2026-02-02"
+tags = [
+    "knowledge-management",
+    "structured-data",
+    "notion",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.notion-knowledge-capture.install_action]
+type = "copy"
+
+[skills.notion-knowledge-capture.install_action.value]
+folder = "skills/.curated/notion-knowledge-capture"
+
+[skills.notion-meeting-intelligence]
+name = "notion-meeting-intelligence"
+description = "Prepare meeting materials with Notion context and Codex research; use when gathering context, drafting agendas/pre-reads, and tailoring materials to attendees."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/notion-meeting-intelligence"
+stars = 29441
+commit_sha = "77963424cd7687fd52e5fcfdd3f08d826ab9b1ab"
+context_size = 854
+domain = "planning-and-orchestration"
+last_updated = "2026-02-02"
+tags = [
+    "meeting-preparation",
+    "agendas",
+    "context-gathering",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.notion-meeting-intelligence.install_action]
+type = "copy"
+
+[skills.notion-meeting-intelligence.install_action.value]
+folder = "skills/.curated/notion-meeting-intelligence"
+
+[skills.notion-research-documentation]
+name = "notion-research-documentation"
+description = "Research across Notion and synthesize into structured documentation; use when gathering info from multiple Notion sources to produce briefs, comparisons, or reports with citations."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/notion-research-documentation"
+stars = 29441
+commit_sha = "77963424cd7687fd52e5fcfdd3f08d826ab9b1ab"
+context_size = 851
+domain = "documentation"
+last_updated = "2026-02-02"
+tags = [
+    "research-synthesis",
+    "notion",
+    "report-writing",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.notion-research-documentation.install_action]
+type = "copy"
+
+[skills.notion-research-documentation.install_action.value]
+folder = "skills/.curated/notion-research-documentation"
+
+[skills.notion-spec-to-implementation]
+name = "notion-spec-to-implementation"
+description = "Turn Notion specs into implementation plans, tasks, and progress tracking; use when implementing PRDs/feature specs and creating Notion plans + tasks from them."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/notion-spec-to-implementation"
+stars = 29441
+commit_sha = "77963424cd7687fd52e5fcfdd3f08d826ab9b1ab"
+context_size = 880
+domain = "planning-and-orchestration"
+last_updated = "2026-02-02"
+tags = [
+    "implementation-plans",
+    "task-tracking",
+    "prds",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.notion-spec-to-implementation.install_action]
+type = "copy"
+
+[skills.notion-spec-to-implementation.install_action.value]
+folder = "skills/.curated/notion-spec-to-implementation"
 
 [skills.nuwa-skill]
 name = "nuwa-skill"
@@ -1641,15 +2159,38 @@ type = "copy"
 [skills.nuwa-skill.install_action.value]
 folder = "."
 
+[skills.openai-docs]
+name = "openai-docs"
+description = "Use when the user asks how to build with OpenAI products or APIs, asks about Codex itself or choosing Codex surfaces, needs up-to-date official documentation with citations, help choosing the latest model for a use case, or model upgrade and prompt-upgrade guidance; use OpenAI docs MCP tools for non-Codex docs questions, use the Codex manual helper first for broad Codex self-knowledge, and restrict fallback browsing to official OpenAI domains."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/openai-docs"
+stars = 29441
+commit_sha = "972cb867affac58fda9afa76bb1a19b399a278cf"
+context_size = 4575
+domain = "documentation"
+last_updated = "2026-06-17"
+tags = [
+    "api-guidance",
+    "openai-products",
+    "latest-models",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.openai-docs.install_action]
+type = "copy"
+
+[skills.openai-docs.install_action.value]
+folder = "skills/.curated/openai-docs"
+
 [skills.pdf]
 name = "pdf"
 description = "Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs, combining or merging multiple PDFs into one, splitting PDFs apart, rotating pages, adding watermarks, creating new PDFs, filling PDF forms, encrypting/decrypting PDFs, extracting images, and OCR on scanned PDFs to make them searchable. If the user mentions a .pdf file or asks to produce one, use this skill."
 source_url = "https://github.com/anthropics/skills/tree/main/skills/pdf"
-stars = 169596
-commit_sha = "1ed29a03dc852d30fa6ef2ca53a67dc2c2c2c563"
-context_size = 2018
+stars = 206902
+commit_sha = "1780c5e5a552fd4d1c9d6a7b0cab26b0c2bef064"
+context_size = 2014
 domain = "documentation"
-last_updated = "2026-08-16"
+last_updated = "2026-11-14"
 tags = [
     "pdf-management",
     "file-manipulation",
@@ -1663,6 +2204,75 @@ type = "copy"
 
 [skills.pdf.install_action.value]
 folder = "skills/pdf"
+
+[skills.playwright]
+name = "playwright"
+description = "Use when the task requires automating a real browser from the terminal (navigation, form filling, snapshots, screenshots, data extraction, UI-flow debugging) via `playwright-cli` or the bundled wrapper script."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/playwright"
+stars = 29441
+commit_sha = "a5119697b819090e00e5d11ee1d86834d7c1043a"
+context_size = 942
+domain = "testing"
+last_updated = "2026-02-06"
+tags = [
+    "browser-automation",
+    "ui-testing",
+    "data-extraction",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.playwright.install_action]
+type = "copy"
+
+[skills.playwright.install_action.value]
+folder = "skills/.curated/playwright"
+
+[skills.playwright-interactive]
+name = "playwright-interactive"
+description = "Persistent browser and Electron interaction through `js_repl` for fast iterative UI debugging."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/playwright-interactive"
+stars = 29441
+commit_sha = "ecc1fb8bc0b82f1d3c7a92a82167ae8e8e613a67"
+context_size = 7927
+domain = "testing"
+last_updated = "2026-03-11"
+tags = [
+    "ui-debugging",
+    "interactive-testing",
+    "persistent-session",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.playwright-interactive.install_action]
+type = "copy"
+
+[skills.playwright-interactive.install_action.value]
+folder = "skills/.curated/playwright-interactive"
+
+[skills.plugin-creator]
+name = "plugin-creator"
+description = "Create and scaffold plugin directories for Codex with a required `.codex-plugin/plugin.json`, optional plugin folders/files, and baseline placeholders you can edit before publishing or testing. Use when Codex needs to create a new local plugin, add optional plugin structure, or generate or update repo-root `.agents/plugins/marketplace.json` entries for plugin ordering and availability metadata."
+source_url = "https://github.com/openai/skills/tree/main/skills/.system/plugin-creator"
+stars = 29441
+commit_sha = "e940b8a86138adf03972802b990a1dfc57fcbf09"
+context_size = 1595
+domain = "development"
+last_updated = "2026-04-18"
+tags = [
+    "plugin-creation",
+    "codex-integration",
+    "repo-management",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.plugin-creator.install_action]
+type = "copy"
+
+[skills.plugin-creator.install_action.value]
+folder = "skills/.system/plugin-creator"
 
 [skills.postiz]
 name = "postiz"
@@ -1687,15 +2297,61 @@ type = "copy"
 [skills.postiz.install_action.value]
 folder = "skills/postiz"
 
+[skills.ppt-editing-skill]
+name = "ppt-editing-skill"
+description = "Edit existing PowerPoint files or templates with XML-safe workflows. Use for template-based deck updates: analyze layouts, map content to slides, duplicate/reorder/delete slides safely, edit slide XML in parallel, clean orphaned assets, and repack validated PPTX output."
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/plugins/pptx-plugin/skills/ppt-editing-skill"
+stars = 14004
+commit_sha = "6154dd369918dff47bb0167794a995ceb38bc98a"
+context_size = 1726
+domain = "design"
+last_updated = "2026-03-21"
+tags = [
+    "ppt-editing",
+    "template-updates",
+    "xml-editing",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.ppt-editing-skill.install_action]
+type = "copy"
+
+[skills.ppt-editing-skill.install_action.value]
+folder = "plugins/pptx-plugin/skills/ppt-editing-skill"
+
+[skills.ppt-orchestra-skill]
+name = "ppt-orchestra-skill"
+description = "Plan and orchestrate multi-slide PowerPoint creation from scratch. Use before generating a full deck with subagents: classify each slide type, enforce visual variety, set typography/spacing rules, and run text-based QA to catch content issues."
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/plugins/pptx-plugin/skills/ppt-orchestra-skill"
+stars = 14004
+commit_sha = "6154dd369918dff47bb0167794a995ceb38bc98a"
+context_size = 1496
+domain = "planning-and-orchestration"
+last_updated = "2026-03-21"
+tags = [
+    "presentation-planning",
+    "slide-creation",
+    "content-organization",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.ppt-orchestra-skill.install_action]
+type = "copy"
+
+[skills.ppt-orchestra-skill.install_action.value]
+folder = "plugins/pptx-plugin/skills/ppt-orchestra-skill"
+
 [skills.pptx]
 name = "pptx"
 description = 'Use this skill any time a .pptx or .potx file is involved in any way — as input, output, or both. This includes: creating slide decks, pitch decks, or presentations; reading, parsing, or extracting text from any .pptx or .potx file (even if the extracted content will be used elsewhere, like in an email or summary); editing, modifying, or updating existing presentations; combining or splitting slide files; working with templates (.potx), layouts, speaker notes, or comments. Trigger whenever the user mentions "deck," "slides," "presentation," or references a .pptx or .potx filename, regardless of what they plan to do with the content afterward. If a .pptx or .potx file needs to be opened, created, or touched, use this skill.'
 source_url = "https://github.com/anthropics/skills/tree/main/skills/pptx"
-stars = 169596
-commit_sha = "fa0fa64bdc967915dc8399e803be67759e1e62b8"
-context_size = 5199
+stars = 206902
+commit_sha = "e4bb5d960d87126ff3b3a8af1a104b7db67560ba"
+context_size = 7091
 domain = "documentation"
-last_updated = "2026-08-16"
+last_updated = "2026-11-16"
 tags = [
     "presentation-management",
     "slide-creation",
@@ -1710,15 +2366,38 @@ type = "copy"
 [skills.pptx.install_action.value]
 folder = "skills/pptx"
 
+[skills.pptx-generator]
+name = "pptx-generator"
+description = "Generate, edit, and read PowerPoint presentations. Create from scratch with PptxGenJS (cover, TOC, content, section divider, summary slides), edit existing PPTX via XML workflows, or extract text with markitdown. Triggers: PPT, PPTX, PowerPoint, presentation, slide, deck, slides."
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/pptx-generator"
+stars = 14004
+commit_sha = "4006c2661305ed221f957a08e1d3429cb525de67"
+context_size = 1982
+domain = "development"
+last_updated = "2026-03-21"
+tags = [
+    "presentation-creation",
+    "pptx-editing",
+    "slide-design",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.pptx-generator.install_action]
+type = "copy"
+
+[skills.pptx-generator.install_action.value]
+folder = "skills/pptx-generator"
+
 [skills.pr]
 name = "pr"
 description = "Use when writing a PR body."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/pr"
-stars = 340992
+stars = 344644
 commit_sha = "e484a8095543718ced436b9b49a8160ed4554000"
 context_size = 1042
 domain = "development"
-last_updated = "2026-12-06"
+last_updated = "2026-09-24"
 tags = [
     "document-writing",
     "collaboration",
@@ -1736,11 +2415,11 @@ folder = "skills/engineering/pr"
 name = "prototype"
 description = "Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/prototype"
-stars = 340992
+stars = 344644
 commit_sha = "328fd0e646d0e2dc2dc3ed9cbee6d88bf99be9c7"
 context_size = 650
 domain = "design"
-last_updated = "2026-12-06"
+last_updated = "2026-12-04"
 tags = [
     "prototype-development",
     "ui-exploration",
@@ -1753,6 +2432,36 @@ type = "copy"
 
 [skills.prototype.install_action.value]
 folder = "skills/engineering/prototype"
+
+[skills.react-native-dev]
+name = "react-native-dev"
+description = """
+React Native and Expo development guide covering components, styling, animations, navigation,
+state management, forms, networking, performance optimization, testing, native capabilities,
+and engineering (project structure, deployment, SDK upgrades, CI/CD).
+Use when: building React Native or Expo apps, implementing animations or native UI, managing
+state, fetching data, writing tests, optimizing performance, deploying to App Store/Play Store,
+setting up CI/CD, upgrading Expo SDK, or configuring Tailwind/NativeWind.
+"""
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/react-native-dev"
+stars = 14004
+commit_sha = "402078747a8e8c1a7beae487e9e2c50c5e9df07e"
+context_size = 1818
+domain = "development"
+last_updated = "2026-04-18"
+tags = [
+    "react-native",
+    "app-deployment",
+    "performance-optimization",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.react-native-dev.install_action]
+type = "copy"
+
+[skills.react-native-dev.install_action.value]
+folder = "skills/react-native-dev"
 
 [skills.remotion-best-practices]
 name = "remotion-best-practices"
@@ -1777,15 +2486,38 @@ type = "copy"
 [skills.remotion-best-practices.install_action.value]
 folder = "skills/remotion-best-practices"
 
+[skills.render-deploy]
+name = "render-deploy"
+description = "Deploy applications to Render by analyzing codebases, generating render.yaml Blueprints, and providing Dashboard deeplinks. Use when the user wants to deploy, host, publish, or set up their application on Render's cloud platform."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/render-deploy"
+stars = 29441
+commit_sha = "bf9e226541ec801750547acfa8cf761b7c878f27"
+context_size = 4395
+domain = "deployment"
+last_updated = "2026-02-02"
+tags = [
+    "application-hosting",
+    "render",
+    "cloud-deployment",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.render-deploy.install_action]
+type = "copy"
+
+[skills.render-deploy.install_action.value]
+folder = "skills/.curated/render-deploy"
+
 [skills.research]
 name = "research"
 description = "Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/research"
-stars = 340992
+stars = 344644
 commit_sha = "7739eaed7f8f3915437a8def198a6d0d7206dbc7"
 context_size = 208
 domain = "documentation"
-last_updated = "2026-12-06"
+last_updated = "2026-10-29"
 tags = [
     "topic-research",
     "fact-gathering",
@@ -1803,11 +2535,11 @@ folder = "skills/engineering/research"
 name = "retro"
 description = "Conduct a retrospective on a coding session."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/retro"
-stars = 340992
+stars = 344644
 commit_sha = "b6bfc4e8dc8520259ea3f8a396e37a36bc85deb6"
 context_size = 1094
 domain = "collaboration"
-last_updated = "2026-12-06"
+last_updated = "2026-12-04"
 tags = [
     "retrospective",
     "coding-session",
@@ -1845,15 +2577,130 @@ type = "copy"
 [skills.rig-modular-characters.install_action.value]
 folder = "agent-skills/3d/rig-modular-characters"
 
+[skills.screenshot]
+name = "screenshot"
+description = "Use when the user explicitly asks for a desktop or system screenshot (full screen, specific app or window, or a pixel region), or when tool-specific capture capabilities are unavailable and an OS-level capture is needed."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/screenshot"
+stars = 29441
+commit_sha = "77963424cd7687fd52e5fcfdd3f08d826ab9b1ab"
+context_size = 1938
+domain = "development"
+last_updated = "2026-02-02"
+tags = [
+    "screen-capture",
+    "desktop-tool",
+    "system-screenshot",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.screenshot.install_action]
+type = "copy"
+
+[skills.screenshot.install_action.value]
+folder = "skills/.curated/screenshot"
+
+[skills.security-best-practices]
+name = "security-best-practices"
+description = "Perform language and framework specific security best-practice reviews and suggest improvements. Trigger only when the user explicitly requests security best practices guidance, a security review/report, or secure-by-default coding help. Trigger only for supported languages (python, javascript/typescript, go). Do not trigger for general code review, debugging, or non-security tasks."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/security-best-practices"
+stars = 29441
+commit_sha = "5c8f1e26803bcfaffeceef1e7accbcf7e388417a"
+context_size = 2153
+domain = "security"
+last_updated = "2026-02-02"
+tags = [
+    "security-review",
+    "best-practices",
+    "code-analysis",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.security-best-practices.install_action]
+type = "copy"
+
+[skills.security-best-practices.install_action.value]
+folder = "skills/.curated/security-best-practices"
+
+[skills.security-ownership-map]
+name = "security-ownership-map"
+description = "Analyze git repositories to build a security ownership topology (people-to-file), compute bus factor and sensitive-code ownership, and export CSV/JSON for graph databases and visualization. Trigger only when the user explicitly wants a security-oriented ownership or bus-factor analysis grounded in git history (for example: orphaned sensitive code, security maintainers, CODEOWNERS reality checks for risk, sensitive hotspots, or ownership clusters). Do not trigger for general maintainer lists or non-security ownership questions."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/security-ownership-map"
+stars = 29441
+commit_sha = "5c8f1e26803bcfaffeceef1e7accbcf7e388417a"
+context_size = 2184
+domain = "security"
+last_updated = "2026-02-02"
+tags = [
+    "git-analysis",
+    "ownership-cluster",
+    "bus-factor",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.security-ownership-map.install_action]
+type = "copy"
+
+[skills.security-ownership-map.install_action.value]
+folder = "skills/.curated/security-ownership-map"
+
+[skills.security-threat-model]
+name = "security-threat-model"
+description = "Repository-grounded threat modeling that enumerates trust boundaries, assets, attacker capabilities, abuse paths, and mitigations, and writes a concise Markdown threat model. Trigger only when the user explicitly asks to threat model a codebase or path, enumerate threats/abuse paths, or perform AppSec threat modeling. Do not trigger for general architecture summaries, code review, or non-security design work."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/security-threat-model"
+stars = 29441
+commit_sha = "5c8f1e26803bcfaffeceef1e7accbcf7e388417a"
+context_size = 1390
+domain = "security"
+last_updated = "2026-02-02"
+tags = [
+    "threat-modeling",
+    "codebase-analysis",
+    "markdown",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.security-threat-model.install_action]
+type = "copy"
+
+[skills.security-threat-model.install_action.value]
+folder = "skills/.curated/security-threat-model"
+
+[skills.sentry]
+name = "sentry"
+description = "Use when the user asks to inspect Sentry issues or events, summarize recent production errors, or pull basic Sentry health data via the Sentry CLI; perform read-only queries using the `sentry` command."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/sentry"
+stars = 29441
+commit_sha = "d4a9df538f635ae11cf47bb8e8cde1e63674b8de"
+context_size = 952
+domain = "testing"
+last_updated = "2026-04-08"
+tags = [
+    "error-inspection",
+    "sentry-cli",
+    "health-data",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.sentry.install_action]
+type = "copy"
+
+[skills.sentry.install_action.value]
+folder = "skills/.curated/sentry"
+
 [skills.setup-matt-pocock-skills]
 name = "setup-matt-pocock-skills"
 description = "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills"
-stars = 340992
-commit_sha = "64dedfb8f9e7fa11ecdac4d0a3d11f26feabb390"
-context_size = 1866
+stars = 344644
+commit_sha = "0cd50ebe0d89e84c0473c6f01a7874c44305149a"
+context_size = 1861
 domain = "deployment"
-last_updated = "2026-12-06"
+last_updated = "2026-12-07"
 tags = [
     "repo-configuration",
     "initial-setup",
@@ -1871,11 +2718,11 @@ folder = "skills/engineering/setup-matt-pocock-skills"
 name = "setup-pre-commit"
 description = "Set up Husky pre-commit hooks with lint-staged (Prettier), type checking, and tests in the current repo. Use when user wants to add pre-commit hooks, set up Husky, configure lint-staged, or add commit-time formatting/typechecking/testing."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/misc/setup-pre-commit"
-stars = 340992
+stars = 344644
 commit_sha = "321658273cb1d20b76026717d027d505790106d4"
 context_size = 564
 domain = "development"
-last_updated = "2026-12-06"
+last_updated = "2026-08-19"
 tags = [
     "pre-commit",
     "hooks",
@@ -1889,6 +2736,29 @@ type = "copy"
 
 [skills.setup-pre-commit.install_action.value]
 folder = "skills/misc/setup-pre-commit"
+
+[skills.shader-dev]
+name = "shader-dev"
+description = "Comprehensive GLSL shader techniques for creating stunning visual effects — ray marching, SDF modeling, fluid simulation, particle systems, procedural generation, lighting, post-processing, and more."
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/shader-dev"
+stars = 14004
+commit_sha = "17068048939180000e6864a53cb88e1c9cd5b68b"
+context_size = 4221
+domain = "development"
+last_updated = "2026-03-17"
+tags = [
+    "glsl",
+    "visual-effects",
+    "procedural-generation",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.shader-dev.install_action]
+type = "copy"
+
+[skills.shader-dev.install_action.value]
+folder = "skills/shader-dev"
 
 [skills.shuorenhua]
 name = "shuorenhua"
@@ -1918,11 +2788,11 @@ folder = "."
 name = "skill-creator"
 description = "Create new skills, modify and improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, edit, or optimize an existing skill, run evals to test a skill, benchmark skill performance with variance analysis, or optimize a skill's description for better triggering accuracy."
 source_url = "https://github.com/anthropics/skills/tree/main/skills/skill-creator"
-stars = 169596
+stars = 206902
 commit_sha = "b9e19e6f44773509fbdd7001d77ff41a49a486c1"
 context_size = 8292
 domain = "development"
-last_updated = "2026-08-16"
+last_updated = "2026-04-20"
 tags = [
     "skill-development",
     "performance-evaluation",
@@ -1937,15 +2807,61 @@ type = "copy"
 [skills.skill-creator.install_action.value]
 folder = "skills/skill-creator"
 
+[skills.skill-installer]
+name = "skill-installer"
+description = "Install Codex skills into $CODEX_HOME/skills from a curated list or a GitHub repo path. Use when a user asks to list installable skills, install a curated skill, or install a skill from another repo (including private repos)."
+source_url = "https://github.com/openai/skills/tree/main/skills/.system/skill-installer"
+stars = 29441
+commit_sha = "49f948faa9258a0c61caceaf225e179651397431"
+context_size = 810
+domain = "deployment"
+last_updated = "2026-06-24"
+tags = [
+    "skill-installation",
+    "repository-management",
+    "codex-skills",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.skill-installer.install_action]
+type = "copy"
+
+[skills.skill-installer.install_action.value]
+folder = "skills/.system/skill-installer"
+
+[skills.slack-gif-creator]
+name = "slack-gif-creator"
+description = 'Knowledge and utilities for creating animated GIFs optimized for Slack. Provides constraints, validation tools, and animation concepts. Use when users request animated GIFs for Slack like "make me a GIF of X doing Y for Slack."'
+source_url = "https://github.com/anthropics/skills/tree/main/skills/slack-gif-creator"
+stars = 206902
+commit_sha = "b9e19e6f44773509fbdd7001d77ff41a49a486c1"
+context_size = 1960
+domain = "design"
+last_updated = "2026-04-20"
+tags = [
+    "gif-creation",
+    "animation",
+    "slack-optimization",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.slack-gif-creator.install_action]
+type = "copy"
+
+[skills.slack-gif-creator.install_action.value]
+folder = "skills/slack-gif-creator"
+
 [skills.slide-making-skill]
 name = "slide-making-skill"
 description = "Implement single-slide PowerPoint pages with PptxGenJS. Use when writing or fixing slide JS files: dimensions, positioning, text/image/chart APIs, styling rules, and export expectations for native .pptx output."
 source_url = "https://github.com/MiniMax-AI/skills/tree/main/plugins/pptx-plugin/skills/slide-making-skill"
-stars = 13966
+stars = 14004
 commit_sha = "6154dd369918dff47bb0167794a995ceb38bc98a"
 context_size = 1815
 domain = "development"
-last_updated = "2026-12-06"
+last_updated = "2026-03-21"
 tags = [
     "powerpoint-plugin",
     "slide-generation",
@@ -1959,6 +2875,29 @@ type = "copy"
 
 [skills.slide-making-skill.install_action.value]
 folder = "plugins/pptx-plugin/skills/slide-making-skill"
+
+[skills.speech]
+name = "speech"
+description = "Use when the user asks for text-to-speech narration or voiceover, accessibility reads, audio prompts, or batch speech generation via the OpenAI Audio API; run the bundled CLI (`scripts/text_to_speech.py`) with built-in voices and require `OPENAI_API_KEY` for live calls. Custom voice creation is out of scope."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/speech"
+stars = 29441
+commit_sha = "77963424cd7687fd52e5fcfdd3f08d826ab9b1ab"
+context_size = 1810
+domain = "development"
+last_updated = "2026-02-02"
+tags = [
+    "text-to-speech",
+    "audio-prompt",
+    "voice-generation",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.speech.install_action]
+type = "copy"
+
+[skills.speech.install_action.value]
+folder = "skills/.curated/speech"
 
 [skills.stop-slop]
 name = "stop-slop"
@@ -1988,11 +2927,11 @@ folder = "."
 name = "superpowers"
 description = "Complete software development methodology for coding agents - brainstorming, test-driven development, systematic debugging, writing plans, executing plans, and more. Skills trigger automatically for mandatory workflows."
 source_url = "https://github.com/obra/superpowers/tree/main/"
-stars = 333686
+stars = 336135
 commit_sha = ""
 context_size = 0
 domain = "development"
-last_updated = "2026-12-06"
+last_updated = "2026-12-11"
 tags = ["mega-skill"]
 is_mega_skill = true
 dependencies = []
@@ -2004,15 +2943,35 @@ type = "mega-skill-copy"
 source_folder = "skills"
 dest_name = "superpowers"
 
+[skills.superpowers-lab]
+name = "superpowers-lab"
+description = "Experimental skills for Claude Code Superpowers - finding-duplicate-functions, mcp-cli, using-tmux-for-interactive-commands, windows-vm. Under active development."
+source_url = "https://github.com/obra/superpowers-lab/tree/main/"
+stars = 442
+commit_sha = ""
+context_size = 0
+domain = "development"
+last_updated = "2026-12-11"
+tags = ["mega-skill"]
+is_mega_skill = true
+dependencies = []
+
+[skills.superpowers-lab.install_action]
+type = "mega-skill-copy"
+
+[skills.superpowers-lab.install_action.value]
+source_folder = "skills"
+dest_name = "superpowers-lab"
+
 [skills.taste-skill]
 name = "taste-skill"
 description = "Taste-Skill - gives your AI good taste. Stops the AI from generating boring, generic slop. Collection of skills for image generation, minimalism, output quality, and taste-aware prompting."
 source_url = "https://github.com/Leonxlnx/taste-skill/tree/main/"
-stars = 126277
+stars = 128101
 commit_sha = ""
 context_size = 0
 domain = "development"
-last_updated = "2026-12-06"
+last_updated = "2026-12-11"
 tags = ["mega-skill"]
 is_mega_skill = true
 dependencies = []
@@ -2028,11 +2987,11 @@ dest_name = "taste-skill"
 name = "tdd"
 description = 'Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.'
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd"
-stars = 340992
+stars = 344644
 commit_sha = "3f599139104dfceabc7754eeb91319802f85e042"
 context_size = 907
 domain = "testing"
-last_updated = "2026-12-06"
+last_updated = "2026-10-07"
 tags = [
     "test-driven-development",
     "integration-tests",
@@ -2050,8 +3009,8 @@ folder = "skills/engineering/tdd"
 name = "teach"
 description = "Teach the user a new skill or concept, within this workspace."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/productivity/teach"
-stars = 340992
-commit_sha = "ad5400b930b297b0c0cb231ff1ffe42a7da666aa"
+stars = 344644
+commit_sha = "3e16bfae7f8810fc16e49adce5e7fe0773c79762"
 context_size = 2433
 domain = "collaboration"
 last_updated = "2026-12-06"
@@ -2068,6 +3027,29 @@ type = "copy"
 
 [skills.teach.install_action.value]
 folder = "skills/productivity/teach"
+
+[skills.theme-factory]
+name = "theme-factory"
+description = "Toolkit for styling artifacts with a theme. These artifacts can be slides, docs, reportings, HTML landing pages, etc. There are 10 pre-set themes with colors/fonts that you can apply to any artifact that has been creating, or can generate a new theme on-the-fly."
+source_url = "https://github.com/anthropics/skills/tree/main/skills/theme-factory"
+stars = 206902
+commit_sha = "b9e19e6f44773509fbdd7001d77ff41a49a486c1"
+context_size = 781
+domain = "design"
+last_updated = "2026-04-20"
+tags = [
+    "styling",
+    "theme-application",
+    "artifact-design",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.theme-factory.install_action]
+type = "copy"
+
+[skills.theme-factory.install_action.value]
+folder = "skills/theme-factory"
 
 [skills.threejs-towers]
 name = "threejs-towers"
@@ -2096,11 +3078,11 @@ folder = "agent-skills/web-design/threejs-towers"
 name = "to-questionnaire"
 description = "Turn a decision you can't fully answer into a questionnaire for someone else to fill in."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/productivity/to-questionnaire"
-stars = 340992
+stars = 344644
 commit_sha = "321658273cb1d20b76026717d027d505790106d4"
 context_size = 726
 domain = "collaboration"
-last_updated = "2026-12-06"
+last_updated = "2026-08-19"
 tags = [
     "questionnaire",
     "decision-making",
@@ -2119,11 +3101,11 @@ folder = "skills/productivity/to-questionnaire"
 name = "to-spec"
 description = "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/to-spec"
-stars = 340992
+stars = 344644
 commit_sha = "5c89081d4bbeb3d039a42093653f90bb698d780e"
 context_size = 760
 domain = "documentation"
-last_updated = "2026-12-06"
+last_updated = "2026-08-19"
 tags = [
     "spec-synthesis",
     "issue-tracking",
@@ -2141,11 +3123,11 @@ folder = "skills/engineering/to-spec"
 name = "to-tickets"
 description = "Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the configured tracker (edges as text in one file per ticket locally, or native blocking links on a real tracker)."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/to-tickets"
-stars = 340992
+stars = 344644
 commit_sha = "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777"
 context_size = 1443
 domain = "planning-and-orchestration"
-last_updated = "2026-12-06"
+last_updated = "2026-11-29"
 tags = [
     "conversation-tickets",
     "blocking-edges",
@@ -2159,15 +3141,38 @@ type = "copy"
 [skills.to-tickets.install_action.value]
 folder = "skills/engineering/to-tickets"
 
+[skills.transcribe]
+name = "transcribe"
+description = "Transcribe audio files to text with optional diarization and known-speaker hints. Use when a user asks to transcribe speech from audio/video, extract text from recordings, or label speakers in interviews or meetings."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/transcribe"
+stars = 29441
+commit_sha = "77963424cd7687fd52e5fcfdd3f08d826ab9b1ab"
+context_size = 708
+domain = "data"
+last_updated = "2026-02-02"
+tags = [
+    "audio-transcription",
+    "text-extraction",
+    "meeting-labeling",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.transcribe.install_action]
+type = "copy"
+
+[skills.transcribe.install_action.value]
+folder = "skills/.curated/transcribe"
+
 [skills.triage]
 name = "triage"
 description = "Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/triage"
-stars = 340992
+stars = 344644
 commit_sha = "d80fa0f4ebe0c5714af0adf8670336065233ecc6"
 context_size = 1639
 domain = "planning-and-orchestration"
-last_updated = "2026-12-06"
+last_updated = "2026-08-15"
 tags = [
     "issue-triage",
     "state-machine",
@@ -2203,6 +3208,52 @@ type = "copy"
 
 [skills.ui-ux-pro-max.install_action.value]
 folder = ".claude/skills/ui-ux-pro-max"
+
+[skills.uncodixfy]
+name = "uncodixfy"
+description = "Prevents generic AI/Codex UI patterns when generating frontend code. Use this skill whenever generating HTML, CSS, React, Vue, Svelte, or any frontend UI code to enforce clean, human-designed aesthetics inspired by Linear, Raycast, Stripe, and GitHub instead of typical AI-generated UI."
+source_url = "https://github.com/cyxzdev/Uncodixfy/tree/main"
+stars = 2682
+commit_sha = "24eeba57609f082c0e82415ff8dfcd7d94ab9eca"
+context_size = 3036
+domain = "development"
+last_updated = "2026-03-08"
+tags = [
+    "frontend-code",
+    "ui-design",
+    "aesthetic-enhancement",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.uncodixfy.install_action]
+type = "copy"
+
+[skills.uncodixfy.install_action.value]
+folder = "."
+
+[skills.vercel-deploy]
+name = "vercel-deploy"
+description = 'Deploy applications and websites to Vercel. Use when the user requests deployment actions like "deploy my app", "deploy and give me the link", "push this live", or "create a preview deployment".'
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/vercel-deploy"
+stars = 29441
+commit_sha = "2c9ebb321958f64aa9414b46e4240901e2b9e1a9"
+context_size = 663
+domain = "deployment"
+last_updated = "2026-02-21"
+tags = [
+    "app-deployment",
+    "vercel",
+    "live-pushing",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.vercel-deploy.install_action]
+type = "copy"
+
+[skills.vercel-deploy.install_action.value]
+folder = "skills/.curated/vercel-deploy"
 
 [skills.vercel-react-best-practices]
 name = "vercel-react-best-practices"
@@ -2250,15 +3301,40 @@ type = "command"
 [skills.video-shotcraft.install_action.value]
 value = "npx skills add Vincentwei1021/video-shotcraft"
 
+[skills.vision-analysis]
+name = "vision-analysis"
+description = """
+Analyze, describe, and extract information from images using the MiniMax vision MCP tool. Use when: user shares an image file path or URL (any message containing .jpg, .jpeg, .png, .gif, .webp, .bmp, or .svg file extension) or uses any of these words/phrases near an image: "analyze", "analyse", "describe", "explain", "understand", "look at", "review", "extract text", "OCR", "what is in", "what's in", "read this image", "see this image", "tell me about", "explain this", "interpret this", in connection with an image, screenshot, diagram, chart, mockup, wireframe, or photo. Also triggers for: UI mockup review, wireframe analysis, design critique, data extraction from charts, object detection, person/animal/activity identification. Triggers: any message with an image file extension (jpg, jpeg, png, gif, webp, bmp, svg), or any request to analyze/describ/understand/review/extract text from an image, screenshot, diagram, chart, photo, mockup, or wireframe.
+"""
+source_url = "https://github.com/MiniMax-AI/skills/tree/main/skills/vision-analysis"
+stars = 14004
+commit_sha = "6d8beb6ade70bc5c0a77eec28f4a51a1a767fb70"
+context_size = 1356
+domain = "data"
+last_updated = "2026-03-25"
+tags = [
+    "image-analysis",
+    "ocr",
+    "data-extraction",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.vision-analysis.install_action]
+type = "copy"
+
+[skills.vision-analysis.install_action.value]
+folder = "skills/vision-analysis"
+
 [skills.wait-what]
 name = "wait-what"
 description = "Stop. That last message did not land: re-pitch it."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/productivity/wait-what"
-stars = 340992
+stars = 344644
 commit_sha = "d80fa0f4ebe0c5714af0adf8670336065233ecc6"
 context_size = 99
 domain = "collaboration"
-last_updated = "2026-12-06"
+last_updated = "2026-08-15"
 tags = [
     "clarification",
     "communication",
@@ -2277,11 +3353,11 @@ folder = "skills/productivity/wait-what"
 name = "wayfinder"
 description = "Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets on your issue tracker, and resolve them one at a time until the way to the destination is clear."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/wayfinder"
-stars = 340992
+stars = 344644
 commit_sha = "e007eb33b5fe650cfbadfac8568a49e453a6204a"
 context_size = 3064
 domain = "planning-and-orchestration"
-last_updated = "2026-12-06"
+last_updated = "2026-12-04"
 tags = [
     "work-planning",
     "decision-map",
@@ -2295,15 +3371,84 @@ type = "copy"
 [skills.wayfinder.install_action.value]
 folder = "skills/engineering/wayfinder"
 
+[skills.web-artifacts-builder]
+name = "web-artifacts-builder"
+description = "Suite of tools for creating elaborate, multi-component claude.ai HTML artifacts using modern frontend web technologies (React, Tailwind CSS, shadcn/ui). Use for complex artifacts requiring state management, routing, or shadcn/ui components - not for simple single-file HTML/JSX artifacts."
+source_url = "https://github.com/anthropics/skills/tree/main/skills/web-artifacts-builder"
+stars = 206902
+commit_sha = "b9e19e6f44773509fbdd7001d77ff41a49a486c1"
+context_size = 771
+domain = "development"
+last_updated = "2026-04-20"
+tags = [
+    "html-artifacts",
+    "frontend-technologies",
+    "complex-designs",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.web-artifacts-builder.install_action]
+type = "copy"
+
+[skills.web-artifacts-builder.install_action.value]
+folder = "skills/web-artifacts-builder"
+
+[skills.webapp-testing]
+name = "webapp-testing"
+description = "Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs."
+source_url = "https://github.com/anthropics/skills/tree/main/skills/webapp-testing"
+stars = 206902
+commit_sha = "b9e19e6f44773509fbdd7001d77ff41a49a486c1"
+context_size = 978
+domain = "testing"
+last_updated = "2026-04-20"
+tags = [
+    "web-testing",
+    "playwright",
+    "ui-debugging",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.webapp-testing.install_action]
+type = "copy"
+
+[skills.webapp-testing.install_action.value]
+folder = "skills/webapp-testing"
+
+[skills.winui-app]
+name = "winui-app"
+description = "Bootstrap, develop, and design modern WinUI 3 desktop applications with C# and the Windows App SDK using official Microsoft guidance, WinUI Gallery patterns, Windows App SDK samples, and CommunityToolkit components. Use when creating a brand new app, preparing a machine for WinUI, reviewing, refactoring, planning, troubleshooting, environment-checking, or setting up WinUI 3 XAML, controls, navigation, windowing, theming, accessibility, responsiveness, performance, deployment, or related Windows app design and development work."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/winui-app"
+stars = 29441
+commit_sha = "ce2535c009ef92f4065be9626ae695c9ecd77e61"
+context_size = 2818
+domain = "development"
+last_updated = "2026-03-06"
+tags = [
+    "winui-development",
+    "desktop-app",
+    "csharp",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.winui-app.install_action]
+type = "copy"
+
+[skills.winui-app.install_action.value]
+folder = "skills/.curated/winui-app"
+
 [skills.wizard]
 name = "wizard"
 description = "Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover. Don't invoke this for steps the agent can perform itself."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/engineering/wizard"
-stars = 340992
+stars = 344644
 commit_sha = "e4d08bbd9e963d9c2ffabefe892a6b2e7f3d1ed1"
 context_size = 1030
 domain = "deployment"
-last_updated = "2026-12-06"
+last_updated = "2026-12-04"
 tags = [
     "bash-wizard",
     "user-guidance",
@@ -2345,11 +3490,11 @@ folder = "."
 name = "writing-for-agents"
 description = "Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md."
 source_url = "https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents"
-stars = 340992
+stars = 344644
 commit_sha = "321658273cb1d20b76026717d027d505790106d4"
 context_size = 2721
 domain = "documentation"
-last_updated = "2026-12-06"
+last_updated = "2026-08-19"
 tags = [
     "document-writing",
     "skills",
@@ -2366,9 +3511,9 @@ folder = "skills/productivity/writing-for-agents"
 
 [skills.xlsx]
 name = "xlsx"
-description = "Create, edit, and analyze spreadsheets with formulas and formatting. Formula recalculation uses LibreOffice."
+description = 'Use this skill any time a spreadsheet file is the primary input or output. This means any task where the user wants to: open, read, edit, or fix an existing .xlsx, .xlsm, .xltx, .csv, or .tsv file (e.g., adding columns, computing formulas, formatting, charting, cleaning messy data); create a new spreadsheet from scratch or from other data sources; or convert between tabular file formats. Trigger especially when the user references a spreadsheet file by name or path — even casually (like "the xlsx in my downloads") — and wants something done to it or produced from it. Also trigger for cleaning or restructuring messy tabular data files (malformed rows, misplaced headers, junk data) into proper spreadsheets. The deliverable must be a spreadsheet file. Do NOT trigger when the primary deliverable is a Word document, HTML report, standalone Python script, database pipeline, or Google Sheets API integration, even if tabular data is involved.'
 source_url = "https://github.com/anthropics/skills/tree/main/skills/xlsx"
-stars = 198027
+stars = 206902
 commit_sha = "e4bb5d960d87126ff3b3a8af1a104b7db67560ba"
 context_size = 2442
 domain = "data"
@@ -2386,6 +3531,29 @@ type = "copy"
 
 [skills.xlsx.install_action.value]
 folder = "skills/xlsx"
+
+[skills.yeet]
+name = "yeet"
+description = "Use only when the user explicitly asks to stage, commit, push, and open a GitHub pull request in one flow using the GitHub CLI (`gh`)."
+source_url = "https://github.com/openai/skills/tree/main/skills/.curated/yeet"
+stars = 29441
+commit_sha = "590b49edc158611a2b2ed715ae73f27eb70d251a"
+context_size = 1738
+domain = "collaboration"
+last_updated = "2026-05-18"
+tags = [
+    "github-cli",
+    "git-operations",
+    "pull-request",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.yeet.install_action]
+type = "copy"
+
+[skills.yeet.install_action.value]
+folder = "skills/.curated/yeet"
 
 [skills.youtube-agent-skill]
 name = "youtube-agent-skill"
