@@ -120,6 +120,28 @@ mod tests {
                 "MengTo/Skills",
                 "agent-skills/web-design/threejs-towers",
             ),
+            (
+                "hyperframes",
+                "heygen-com/hyperframes",
+                "skills/hyperframes",
+            ),
+            ("brag", "latent-spaces/brag", "skills/brag"),
+            (
+                "remotion-best-practices",
+                "remotion-dev/skills",
+                "skills/remotion-best-practices",
+            ),
+            (
+                "directing-stickman-videos",
+                "kaomei/stickman-video-director",
+                "skills/directing-stickman-videos",
+            ),
+            ("postiz", "gitroomhq/postiz-agent", "skills/postiz"),
+            (
+                "content-repurposing",
+                "ScrapeCreators/social-media-research-skills",
+                "skills/content-repurposing",
+            ),
         ] {
             let skill = registry
                 .get_skill(id)
@@ -137,6 +159,37 @@ mod tests {
                 .commit_sha
                 .bytes()
                 .all(|byte| byte.is_ascii_hexdigit()));
+        }
+    }
+
+    #[test]
+    fn whole_repo_skills_install_with_their_own_tooling() {
+        let registry = load_builtin().unwrap();
+        let action = |id: &str| {
+            registry
+                .get_skill(id)
+                .unwrap_or_else(|| panic!("Missing {id}"))
+                .install_action
+                .clone()
+        };
+
+        assert!(matches!(
+            action("ffmpeg-skill"),
+            Some(InstallAction::Npx { package, args, .. }) if package == "ffmpeg-skill" && args == ["setup"]
+        ));
+        assert!(matches!(
+            action("video-shotcraft"),
+            Some(InstallAction::Command { value }) if value == "npx skills add Vincentwei1021/video-shotcraft"
+        ));
+        for (id, source) in [
+            ("linkedin-skills", ".codex-marketplace/linkedin-skills"),
+            ("youtube-agent-skill", "skills"),
+        ] {
+            assert!(matches!(
+                action(id),
+                Some(InstallAction::MegaSkillCopy { source_folder, dest_name })
+                    if source_folder == source && dest_name == id
+            ));
         }
     }
 

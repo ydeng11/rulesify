@@ -3443,3 +3443,235 @@ type = "copy"
 [skills.threejs-towers.install_action.value]
 folder = "agent-skills/web-design/threejs-towers"
 
+[skills.hyperframes]
+name = "hyperframes"
+description = "Make, edit, animate, and render videos as HTML with HeyGen's HyperFrames, from launch films and explainers to vertical clips, captions, and overlays."
+source_url = "https://github.com/heygen-com/hyperframes/tree/main/skills/hyperframes"
+stars = 98465
+commit_sha = "68c820af67ab97d1d19fc79bb2e9af15f6679cd1"
+context_size = 2056
+domain = "design"
+last_updated = "2026-12-10"
+tags = [
+    "video-editing",
+    "motion-graphics",
+    "captions",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.hyperframes.install_action]
+type = "copy"
+
+[skills.hyperframes.install_action.value]
+folder = "skills/hyperframes"
+
+[skills.brag]
+name = "brag"
+description = "Turn a project's website into a short, polished launch video to share, read straight from the code with no live URL or screenshots."
+source_url = "https://github.com/latent-spaces/brag/tree/main/skills/brag"
+stars = 23945
+commit_sha = "7c98a0830fd2810c93b1f9da7d9edef98ed6ef8a"
+context_size = 2532
+domain = "design"
+last_updated = "2026-11-15"
+tags = [
+    "launch-video",
+    "social-sharing",
+    "hyperframes",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.brag.install_action]
+type = "copy"
+
+[skills.brag.install_action.value]
+folder = "skills/brag"
+
+[skills.remotion-best-practices]
+name = "remotion-best-practices"
+description = "Remotion's official skills for building videos in React, covering captions, multimedia, rendering, Studio, maps, and upgrades."
+source_url = "https://github.com/remotion-dev/skills/tree/main/skills/remotion-best-practices"
+stars = 9135
+commit_sha = "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd"
+context_size = 1196
+domain = "development"
+last_updated = "2026-12-07"
+tags = [
+    "remotion",
+    "video",
+    "react",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.remotion-best-practices.install_action]
+type = "copy"
+
+[skills.remotion-best-practices.install_action.value]
+folder = "skills/remotion-best-practices"
+
+[skills.directing-stickman-videos]
+name = "directing-stickman-videos"
+description = "Turn topics, notes, or scripts into finished stickman and whiteboard animated MP4s for explainers, faceless YouTube, Shorts, and TikTok."
+source_url = "https://github.com/kaomei/stickman-video-director/tree/main/skills/directing-stickman-videos"
+stars = 11143
+commit_sha = "6c1d68fadf24643fe8254f1e20d131f252bda2e1"
+context_size = 4918
+domain = "design"
+last_updated = "2026-12-10"
+tags = [
+    "animated-video",
+    "faceless-youtube",
+    "shorts",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.directing-stickman-videos.install_action]
+type = "copy"
+
+[skills.directing-stickman-videos.install_action.value]
+folder = "skills/directing-stickman-videos"
+
+[skills.postiz]
+name = "postiz"
+description = "Schedule and publish posts to 28+ channels, including X, LinkedIn, Instagram, TikTok, YouTube, Threads, and Bluesky, through Postiz. Needs a Postiz API key."
+source_url = "https://github.com/gitroomhq/postiz-agent/tree/main/skills/postiz"
+stars = 614
+commit_sha = "b4f8a1133b9b452e856251b38240612451657855"
+context_size = 8629
+domain = "integrations"
+last_updated = "2026-11-18"
+tags = [
+    "social-media",
+    "scheduling",
+    "posting",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.postiz.install_action]
+type = "copy"
+
+[skills.postiz.install_action.value]
+folder = "skills/postiz"
+
+[skills.content-repurposing]
+name = "content-repurposing"
+description = "Turn public social videos, transcripts, and posts into LinkedIn posts, X threads, short-form scripts, carousels, and content calendars. Needs a ScrapeCreators API key."
+source_url = "https://github.com/ScrapeCreators/social-media-research-skills/tree/main/skills/content-repurposing"
+stars = 9267
+commit_sha = "7c667c95d885a87a10ab6e3a95de7ba87c12defd"
+context_size = 563
+domain = "writing"
+last_updated = "2026-06-06"
+tags = [
+    "social-media",
+    "repurposing",
+    "content-calendar",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.content-repurposing.install_action]
+type = "copy"
+
+[skills.content-repurposing.install_action.value]
+folder = "skills/content-repurposing"
+
+[skills.ffmpeg-skill]
+name = "ffmpeg-skill"
+description = "Edit video and audio locally with FFmpeg: cut, join, reframe, speed, captions, overlays, silence removal, loudness, and platform exports for reels, shorts, YouTube, and TikTok."
+source_url = "https://github.com/kajisho5/ffmpeg-skill/tree/main/"
+stars = 15823
+commit_sha = "b94e605d6ed5deb0d89113c92dad1248013f6793"
+context_size = 3846
+domain = "design"
+last_updated = "2026-12-10"
+tags = [
+    "video-editing",
+    "ffmpeg",
+    "captions",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.ffmpeg-skill.install_action]
+type = "npx"
+
+[skills.ffmpeg-skill.install_action.value]
+package = "ffmpeg-skill"
+args = ["setup"]
+
+[skills.video-shotcraft]
+name = "video-shotcraft"
+description = "Create cinematic, editable product promo videos from a frontend project or webpage with Remotion, real page captures, shot cards, beat sync, and sound design."
+source_url = "https://github.com/Vincentwei1021/video-shotcraft/tree/main/"
+stars = 26387
+commit_sha = "24243efc76d8b73f5d21345f3bd077eb68ad7777"
+context_size = 5436
+domain = "design"
+last_updated = "2026-12-09"
+tags = [
+    "product-video",
+    "remotion",
+    "sound-design",
+]
+is_mega_skill = false
+dependencies = []
+
+[skills.video-shotcraft.install_action]
+type = "command"
+
+[skills.video-shotcraft.install_action.value]
+value = "npx skills add Vincentwei1021/video-shotcraft"
+
+[skills.linkedin-skills]
+name = "linkedin-skills"
+description = "Twelve LinkedIn skills that write human-sounding posts from 20 hook formulas, repurpose tweets and videos, draft comments and replies, plan content, and optimize profiles."
+source_url = "https://github.com/sergebulaev/linkedin-skills/tree/main/.codex-marketplace/linkedin-skills"
+stars = 6525
+commit_sha = "5fee38cb1736ff6e28d6cb2360fd04239622517f"
+context_size = 1300
+domain = "writing"
+last_updated = "2026-12-04"
+tags = [
+    "linkedin",
+    "social-media",
+    "mega-skill",
+]
+is_mega_skill = true
+dependencies = []
+
+[skills.linkedin-skills.install_action]
+type = "mega-skill-copy"
+
+[skills.linkedin-skills.install_action.value]
+source_folder = ".codex-marketplace/linkedin-skills"
+dest_name = "linkedin-skills"
+
+[skills.youtube-agent-skill]
+name = "youtube-agent-skill"
+description = "Eleven skills that run a YouTube channel: scored hooks and scripts, Shorts, edit notes, titles and thumbnails, SEO, chapters, retention, comments, and channel audits."
+source_url = "https://github.com/Jakeschincariol/youtube-agent-skill/tree/main/skills"
+stars = 9541
+commit_sha = "a2feb2104981a375ffd4f87ee04f4f5344ac43c6"
+context_size = 671
+domain = "writing"
+last_updated = "2026-09-16"
+tags = [
+    "youtube",
+    "shorts",
+    "mega-skill",
+]
+is_mega_skill = true
+dependencies = []
+
+[skills.youtube-agent-skill.install_action]
+type = "mega-skill-copy"
+
+[skills.youtube-agent-skill.install_action.value]
+source_folder = "skills"
+dest_name = "youtube-agent-skill"
