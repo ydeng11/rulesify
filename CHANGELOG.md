@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-12
+
+### Added
+- **Curated Defaults**: On a project's first run, the skill selector preselects a curated set: Matt Pocock's workflow plus skills whose detect rules match the project (package.json dependencies, files, extensions, selected tool)
+  - Each recommended skill shows why it is recommended
+  - Skills are grouped into tabs defined in `curation.toml` instead of LLM domains
+  - `curation.toml` holds the default set, exclusions, groups, and detect rules
+- **Namespaced Skill IDs**: When two owners ship a skill with the same folder name, the later one is listed as `<owner>-<id>` (e.g. `openai-pdf`) instead of being dropped, and both install side by side
+- **New Registry Skills**:
+  - Ten ui-skills.com design skills, including impeccable, ui-ux-pro-max, interface-design, and improve-animations
+  - Nine MengTo 3D modeling, rigging, and material skills
+  - Social media and video editing skills: hyperframes, video-shotcraft, ffmpeg-skill, remotion-best-practices, youtube-agent-skill, linkedin-skills, postiz, and more
+  - diagram-design, vercel-react-best-practices, xlsx, and agent-browser
+  - 28 new upstream skills grouped into Coding tools, Deploy, Security, Mobile & desktop, and Notion, with detect rules for Playwright, OpenAI, Sentry, Vercel, Netlify, Render, Flutter, Swift, React Native, and shaders
+
+### Changed
+- **Scores Removed**: The skill selector no longer shows or sorts by a quality score; GitHub stars remain
+- **Registry Cleanup**: Removed 32 deleted, deprecated, in-progress, and author-specific skills; skills deleted upstream now leave the registry
+- Installed skill folders are named after the registry ID, matching uninstall and the on-disk scan
+- Each skill records its last upstream commit date as `last_updated`
+
+### Fixed
+- **impeccable**: Fetched from its current `.claude/skills/impeccable` folder after upstream moved it
+- **Registry Updates**: The weekly update keeps running when LLM classification fails, reusing cached classifications
+- The three OpenAI sources no longer match each other's folders
+
+### CI
+- Verified registry-only updates are squash-merged automatically after the full test suite passes
+- `registry.toml` is written in sorted order so weekly diffs only show real changes
+
 ## [0.6.0] - 2026-07-21
 
 ### Added
