@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Optional Workflow**: The Matt Pocock workflow is no longer preselected on a project's first run. Skills whose detect rules match the project still are
 
 ### Fixed
+- An interrupted unpack of a downloaded skill no longer makes every later install of it fail or install incomplete files
 - `.rulesify.toml` keeps the selected AI tools after the last skill is removed
 
 ## [0.7.0] - 2026-12-12

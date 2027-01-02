@@ -74,17 +74,23 @@ impl ArchiveCache {
 
         let cached_path = self.get_cached_path(source);
 
-        if cached_path.exists() {
-            fs::remove_dir_all(&cached_path)?;
+        // An interrupted unpack must not look like a complete cached archive.
+        let partial_path = cached_path.with_extension("partial");
+
+        for path in [&cached_path, &partial_path] {
+            if path.exists() {
+                fs::remove_dir_all(path)?;
+            }
         }
-        fs::create_dir_all(&cached_path)?;
+        fs::create_dir_all(&partial_path)?;
 
         let tarball = Cursor::new(bytes.as_ref());
 
         let mut archive = tar::Archive::new(flate2::read::GzDecoder::new(tarball));
         archive
-            .unpack(&cached_path)
+            .unpack(&partial_path)
             .map_err(|e| RulesifyError::SkillParse(format!("Failed to extract archive: {}", e)))?;
+        fs::rename(&partial_path, &cached_path)?;
 
         Ok(cached_path)
     }
