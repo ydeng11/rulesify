@@ -10,14 +10,16 @@ mod tests {
         let instructions = generate_install_instructions(
             "my-skill",
             "https://github.com/example/skills/my-skill",
+            false,
             &["cursor".to_string(), "claude-code".to_string()],
             Scope::Project,
         );
 
         assert!(instructions.contains("# Install Instructions"));
         assert!(instructions.contains("Scope: project level"));
-        assert!(instructions.contains(".cursor/skills/my-skill/SKILL.md"));
-        assert!(instructions.contains(".claude/skills/my-skill/SKILL.md"));
+        assert!(instructions.contains(".cursor/skills/my-skill\n"));
+        assert!(instructions.contains(".claude/skills/my-skill\n"));
+        assert!(instructions.contains("whole folder"));
         assert!(instructions.contains("https://github.com/example/skills/my-skill"));
     }
 
@@ -26,14 +28,15 @@ mod tests {
         let instructions = generate_install_instructions(
             "my-skill",
             "https://github.com/example/skills/my-skill",
+            false,
             &["cursor".to_string(), "claude-code".to_string()],
             Scope::Global,
         );
 
         assert!(instructions.contains("# Install Instructions"));
         assert!(instructions.contains("Scope: global level"));
-        assert!(instructions.contains("cursor/skills/my-skill/SKILL.md"));
-        assert!(instructions.contains("claude/skills/my-skill/SKILL.md"));
+        assert!(instructions.contains("cursor/skills/my-skill\n"));
+        assert!(instructions.contains("claude/skills/my-skill\n"));
     }
 
     #[test]
@@ -69,6 +72,7 @@ mod tests {
         let instructions = generate_install_instructions(
             "test-skill",
             "https://example.com",
+            false,
             &[
                 "claude-code".to_string(),
                 "codex".to_string(),
@@ -175,5 +179,19 @@ mod tests {
         );
 
         assert!(instructions.contains("**Type:** Mega-skill"));
+    }
+
+    #[test]
+    fn official_plugin_is_offered_only_where_it_adds_something() {
+        let note = |id: &str, tools: &[&str]| {
+            let tools: Vec<String> = tools.iter().map(|t| t.to_string()).collect();
+            crate::installer::official_plugin_note(id, &tools)
+        };
+
+        let both = note("superpowers", &["codex", "claude-code"]).unwrap();
+        assert!(both.contains("/plugin install superpowers@claude-plugins-official"));
+        assert!(!both.contains("Cursor"));
+        assert!(note("superpowers", &["codex"]).is_none());
+        assert!(note("tdd", &["claude-code"]).is_none());
     }
 }

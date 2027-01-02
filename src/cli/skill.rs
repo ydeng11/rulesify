@@ -1,15 +1,20 @@
 use crate::cli::SkillCommands;
 use crate::fetcher::ArchiveCache;
+use crate::installer::tool_paths::{get_skill_folder, has_gsd};
 use crate::installer::{
-    execute_npx_install, generate_install_instructions, generate_uninstall_instructions,
-    install_mega_skill, install_skill, print_install_summary, print_uninstall_summary,
-    resolve_pi_coverage, uninstall_skill,
+    add_claude_manifest, copy_installed_skill, execute_npx_install, generate_install_instructions,
+    generate_uninstall_instructions, install_registry_skill, npx_args, npx_uninstall_commands,
+    official_plugin_note, print_install_summary, print_uninstall_summary, resolve_pi_coverage,
+    uninstall_registry_skill, uninstall_skill, UninstallResult,
 };
 use crate::models::{
-    get_global_config_path, GlobalConfig, InstallAction, ProjectConfig, Registry, Scope,
+    get_global_config_path, GlobalConfig, InstallAction, InstalledSkill, ProjectConfig, Registry,
+    Scope,
 };
 use crate::registry::{fetch_registry, load_builtin, GitHubClient, RegistryCache};
-use crate::utils::{check_all_dependencies, Result, RulesifyError};
+use crate::utils::{
+    check_all_dependencies, describe_dependency, skill_exists_on_disk, Result, RulesifyError,
+};
 use std::path::Path;
 
 pub async fn run(command: SkillCommands, verbose: bool) -> Result<()> {
@@ -210,7 +215,7 @@ pub(super) async fn add_skill(
         return Err(RulesifyError::ConfigNotFound.into());
     }
 
-    let (physical_tools, covered_tools) = resolve_pi_coverage(&tools);
+    let (physical_tools, covered_tools) = resolve_pi_coverage(&id, &tools);
 
     let registry = load_registry().await?;
 
@@ -219,7 +224,13 @@ pub(super) async fn add_skill(
         .ok_or_else(|| RulesifyError::SkillNotFound(id.clone()))?;
 
     if agent_mode {
-        output_install_instructions(skill, &tools, scope);
+        if let Some(note) = official_plugin_note(&id, &tools) {
+            println!("{}\n", note);
+        }
+        if !covered_tools.is_empty() {
+            println!("Pi reads the skills installed for Codex, so it needs no separate copy.\n");
+        }
+        output_install_instructions(skill, &id, &physical_tools, scope);
         return Ok(());
     }
 
@@ -233,66 +244,20 @@ pub(super) async fn add_skill(
     }
 
     if !covered_tools.is_empty() {
-        println!(
-            "Pi is covered by other agents — skipping physical install for pi, marking in registry."
-        );
+        println!("Pi reads the skills installed for Codex, so it needs no separate copy.");
     }
 
     println!("Installing '{}'...", skill.name);
 
-    let results = match &skill.install_action {
-        Some(InstallAction::Npx {
-            package,
-            args,
-            uninstall_flag,
-        }) => execute_npx_install(
-            package,
-            args,
-            uninstall_flag.as_deref(),
-            &physical_tools,
-            scope,
-        )?,
-        Some(InstallAction::Copy { .. }) | None => {
-            let cache = ArchiveCache::new();
-            let client = GitHubClient::new();
-            install_skill(skill, &id, &physical_tools, scope, &client, &cache).await?
-        }
-        Some(InstallAction::MegaSkillCopy {
-            source_folder,
-            dest_name,
-        }) => {
-            let cache = ArchiveCache::new();
-            let client = GitHubClient::new();
-            install_mega_skill(
-                skill,
-                source_folder,
-                dest_name,
-                &physical_tools,
-                scope,
-                &client,
-                &cache,
-            )
-            .await?
-        }
-        Some(InstallAction::Command { value }) => {
-            println!("Running custom install command: {}", value);
-            // Still register covered tool entries
-            if global {
-                let mut global_config = GlobalConfig::load();
-                for tool in &physical_tools {
-                    global_config.add_skill(
-                        tool,
-                        &id,
-                        &skill.source_url,
-                        &skill.commit_sha,
-                        covered_tools.clone(),
-                    );
-                }
-                global_config.save()?;
-            }
-            return Ok(());
-        }
-    };
+    let results = install_registry_skill(
+        skill,
+        &id,
+        &physical_tools,
+        scope,
+        &GitHubClient::new(),
+        &ArchiveCache::new(),
+    )
+    .await?;
 
     print_install_summary(&results, &skill.name);
 
@@ -305,75 +270,108 @@ pub(super) async fn add_skill(
         .into());
     }
 
-    if global {
-        let mut global_config = GlobalConfig::load();
-        for tool in &physical_tools {
-            if results.iter().any(|r| r.tool == *tool && r.success) {
-                global_config.add_skill(
-                    tool,
-                    &id,
-                    &skill.source_url,
-                    &skill.commit_sha,
-                    covered_tools.clone(),
-                );
-            }
+    let installed: Vec<String> = results
+        .into_iter()
+        .filter(|r| r.success)
+        .map(|r| r.tool)
+        .collect();
+    record_install(&id, skill, &installed, &covered_tools, scope)?;
+    print_official_plugin_note(&id, &tools, scope);
+
+    Ok(())
+}
+
+pub(super) fn print_official_plugin_note(id: &str, tools: &[String], scope: Scope) {
+    if let Some(note) = official_plugin_note(id, tools) {
+        println!("\n{}", note);
+        println!(
+            "Then remove this copy from all tools: rulesify skill remove {}{}",
+            id,
+            global_flag(scope)
+        );
+    }
+}
+
+fn global_flag(scope: Scope) -> &'static str {
+    match scope {
+        Scope::Global => " --global",
+        Scope::Project => "",
+    }
+}
+
+fn record_install(
+    id: &str,
+    skill: &crate::models::Skill,
+    tools: &[String],
+    covered_tools: &[String],
+    scope: Scope,
+) -> Result<()> {
+    if scope == Scope::Global {
+        let mut config = GlobalConfig::load();
+        for tool in tools {
+            config.add_skill(
+                tool,
+                id,
+                &skill.source_url,
+                &skill.commit_sha,
+                covered_tools.to_vec(),
+            );
         }
-        global_config.save()?;
+        config.save()?;
         println!(
             "Saved global config to {}",
             get_global_config_path().display()
         );
     } else {
-        let mut project_config = project_config.unwrap_or(ProjectConfig::new());
-        project_config.add_skill(
-            &id,
+        let path = Path::new(".rulesify.toml");
+        let mut config = load_project_config(path)?.unwrap_or_default();
+        config.add_skill(
+            id,
             &skill.source_url,
             &skill.commit_sha,
-            Scope::Project,
-            covered_tools.clone(),
+            scope,
+            covered_tools.to_vec(),
         );
-        std::fs::write(
-            project_config_path,
-            toml::to_string_pretty(&project_config)?,
-        )?;
+        std::fs::write(path, toml::to_string_pretty(&config)?)?;
     }
-
     Ok(())
 }
 
-fn output_install_instructions(skill: &crate::models::Skill, tools: &[String], scope: Scope) {
-    println!(
-        "{}",
-        generate_install_instructions(&skill.name, &skill.source_url, tools, scope)
-    );
-
-    if let Some(InstallAction::Npx {
-        package,
-        args,
-        uninstall_flag,
-    }) = &skill.install_action
-    {
-        println!("\n## Npx Install (GSD)");
-        println!("\nRun the following command:");
-        let scope_flag = match scope {
-            Scope::Global => "--global",
-            Scope::Project => "--local",
-        };
-        println!(
-            "  npx {} {} --<tool> {}",
-            package,
-            args.join(" "),
-            scope_flag
+fn output_install_instructions(
+    skill: &crate::models::Skill,
+    id: &str,
+    tools: &[String],
+    scope: Scope,
+) {
+    let Some(InstallAction::Npx { package, args, .. }) = &skill.install_action else {
+        let is_bundle = matches!(
+            skill.install_action,
+            Some(InstallAction::MegaSkillCopy { .. })
         );
-        if let Some(flag) = uninstall_flag {
-            println!("\nTo uninstall:");
-            println!(
-                "  npx {} {} {} --<tool> {}",
-                package,
-                args.join(" "),
-                flag,
-                scope_flag
-            );
+        println!(
+            "{}",
+            generate_install_instructions(id, &skill.folder_url(), is_bundle, tools, scope)
+        );
+        return;
+    };
+
+    println!("# Install Instructions");
+    if !skill.dependencies.is_empty() {
+        let needs: Vec<_> = skill
+            .dependencies
+            .iter()
+            .map(|dep| describe_dependency(dep))
+            .collect();
+        println!(
+            "\nCheck that these are installed first: {}",
+            needs.join(", ")
+        );
+    }
+    println!("\nRun:");
+    for tool in tools {
+        match npx_args(package, args, None, tool, scope) {
+            Some(args) => println!("  npx {}", args.join(" ")),
+            None => println!("  ({} does not support {})", skill.name, tool),
         }
     }
 }
@@ -390,6 +388,7 @@ pub(super) fn remove_skill(
         Scope::Project
     };
 
+    let registry = load_builtin()?;
     let global_config = GlobalConfig::load();
     let project_config_path = Path::new(".rulesify.toml");
 
@@ -403,19 +402,20 @@ pub(super) fn remove_skill(
         }
 
         if agent_mode {
-            println!("{}", generate_uninstall_instructions(&id, &tools, scope));
+            output_uninstall_instructions(&registry, &id, &tools, scope);
             return Ok(());
         }
 
-        let results = uninstall_skill(&id, &tools, scope);
+        let results = uninstall_registry_skill(&registry, &id, &tools, scope);
 
         print_uninstall_summary(&results, &id);
 
         let mut global_config = GlobalConfig::load();
-        for tool in &tools {
-            global_config.remove_skill(tool, &id);
+        for result in results.iter().filter(|r| r.folder_deleted) {
+            global_config.remove_skill(&result.tool, &id);
         }
         global_config.save()?;
+        ensure_removed(&results, &id)?;
     } else {
         let project_config = load_project_config(project_config_path)?
             .ok_or_else(|| RulesifyError::ConfigNotFound)?;
@@ -426,30 +426,62 @@ pub(super) fn remove_skill(
         }
 
         if agent_mode {
-            println!(
-                "{}",
-                generate_uninstall_instructions(&id, &project_config.tools, scope)
-            );
+            output_uninstall_instructions(&registry, &id, &project_config.tools, scope);
             return Ok(());
         }
 
-        // Resolve Pi coverage: only delete physical installs.
-        // Covered tools (e.g. Pi) have no files to clean up.
-        let (physical_tools, _) = resolve_pi_coverage(&project_config.tools);
+        let physical_tools = tools_with_copies(&id, &project_config.tools);
 
-        let results = uninstall_skill(&id, &physical_tools, scope);
+        let results = uninstall_registry_skill(&registry, &id, &physical_tools, scope);
 
         print_uninstall_summary(&results, &id);
 
         let mut project_config = project_config;
-        project_config.remove_skill(&id);
+        if results.iter().all(|r| r.folder_deleted) {
+            project_config.remove_skill(&id);
+        }
         std::fs::write(
             project_config_path,
             toml::to_string_pretty(&project_config)?,
         )?;
+        ensure_removed(&results, &id)?;
     }
 
     Ok(())
+}
+
+fn ensure_removed(results: &[UninstallResult], id: &str) -> Result<()> {
+    if results.iter().any(|r| !r.folder_deleted) {
+        anyhow::bail!(
+            "'{}' was not fully removed. Run the same command again to retry.",
+            id
+        );
+    }
+    Ok(())
+}
+
+fn output_uninstall_instructions(registry: &Registry, id: &str, tools: &[String], scope: Scope) {
+    let action = registry
+        .get_skill(id)
+        .filter(|_| id == "gsd")
+        .and_then(|s| s.install_action.as_ref());
+    let Some(InstallAction::Npx {
+        package,
+        args,
+        uninstall_flag,
+    }) = action
+    else {
+        println!("{}", generate_uninstall_instructions(id, tools, scope));
+        return;
+    };
+
+    println!("# Uninstall Instructions\n\nRun:");
+    let flag = uninstall_flag.as_deref().unwrap_or("--uninstall");
+    for tool in tools {
+        for command in npx_uninstall_commands(package, args, flag, tool, scope) {
+            println!("  npx {}", command.join(" "));
+        }
+    }
 }
 
 async fn update_directory_registry(agent_mode: bool, force: bool, verbose: bool) -> Result<()> {
@@ -497,7 +529,11 @@ async fn update_directory_registry(agent_mode: bool, force: bool, verbose: bool)
         return Ok(());
     }
 
-    let global_config = GlobalConfig::load();
+    let found_old_gsd = move_old_gsd_installs()?;
+    let found_missing = add_missing_copies().await?;
+    let found_hidden = show_bundles_to_claude_code()?;
+
+    let mut global_config = GlobalConfig::load();
     let project_config_path = Path::new(".rulesify.toml");
     let project_config = load_project_config(project_config_path)?;
 
@@ -523,7 +559,9 @@ async fn update_directory_registry(agent_mode: bool, force: bool, verbose: bool)
     }
 
     if global_updated.is_empty() && project_updated.is_empty() {
-        println!("No installed skills need updates.");
+        if !found_old_gsd && !found_missing && !found_hidden {
+            println!("No installed skills need updates.");
+        }
         return Ok(());
     }
 
@@ -555,120 +593,384 @@ async fn update_directory_registry(agent_mode: bool, force: bool, verbose: bool)
         println!("  - {} (project: {} → {})", id, old_sha, skill.commit_sha);
     }
 
-    let archive_cache = ArchiveCache::new();
-    let client = GitHubClient::new();
+    let mut failed = Vec::new();
 
     for (tool, id, skill) in &global_updated {
         println!("\nUpdating '{}' [{}] (global)...", skill.name, tool);
-
-        let results = match &skill.install_action {
-            Some(InstallAction::Npx {
-                package,
-                args,
-                uninstall_flag,
-            }) => execute_npx_install(
-                package,
-                args,
-                uninstall_flag.as_deref(),
-                std::slice::from_ref(&tool),
-                Scope::Global,
-            )?,
-            Some(InstallAction::MegaSkillCopy {
-                source_folder,
-                dest_name,
-            }) => {
-                install_mega_skill(
-                    skill,
-                    source_folder,
-                    dest_name,
-                    std::slice::from_ref(&tool),
-                    Scope::Global,
-                    &client,
-                    &archive_cache,
-                )
-                .await?
-            }
-            _ => {
-                install_skill(
-                    skill,
-                    id,
-                    std::slice::from_ref(&tool),
-                    Scope::Global,
-                    &client,
-                    &archive_cache,
-                )
-                .await?
-            }
-        };
-        print_install_summary(&results, &skill.name);
-    }
-
-    if !project_updated.is_empty() {
-        let Some(ref config) = project_config else {
-            return Err(RulesifyError::ConfigNotFound.into());
-        };
-        let tools = config.tools.clone();
-        let (physical_tools, _) = resolve_pi_coverage(&tools);
-        for (id, skill) in &project_updated {
-            println!("\nUpdating '{}' (project)...", skill.name);
-
-            let results = match &skill.install_action {
-                Some(InstallAction::Npx {
-                    package,
-                    args,
-                    uninstall_flag,
-                }) => execute_npx_install(
-                    package,
-                    args,
-                    uninstall_flag.as_deref(),
-                    &physical_tools,
-                    Scope::Project,
-                )?,
-                Some(InstallAction::MegaSkillCopy {
-                    source_folder,
-                    dest_name,
-                }) => {
-                    install_mega_skill(
-                        skill,
-                        source_folder,
-                        dest_name,
-                        &physical_tools,
-                        Scope::Project,
-                        &client,
-                        &archive_cache,
-                    )
-                    .await?
-                }
-                _ => {
-                    install_skill(
-                        skill,
-                        id,
-                        &physical_tools,
-                        Scope::Project,
-                        &client,
-                        &archive_cache,
-                    )
-                    .await?
-                }
-            };
-            print_install_summary(&results, &skill.name);
+        if update_copies(skill, id, std::slice::from_ref(tool), Scope::Global).await {
+            global_config.update_skill_sha(tool, id, &skill.commit_sha);
+        } else {
+            failed.push(format!("{} [{}] (global)", id, tool));
         }
-    }
-
-    let mut global_config = GlobalConfig::load();
-    for (tool, id, skill) in &global_updated {
-        global_config.update_skill_sha(tool, id, &skill.commit_sha);
     }
     global_config.save()?;
 
     if let Some(mut config) = project_config {
-        for (id, skill) in &project_updated {
-            config.update_skill_sha(id, &skill.commit_sha);
+        for id in update_project_skills(&mut config, &project_updated).await {
+            failed.push(format!("{} (project)", id));
         }
         std::fs::write(project_config_path, toml::to_string_pretty(&config)?)?;
     }
 
+    if !failed.is_empty() {
+        anyhow::bail!(
+            "{} updates failed: {}. Run `rulesify skill update` again to retry them.",
+            failed.len(),
+            failed.join(", ")
+        );
+    }
     Ok(())
+}
+
+/// Updates the project copies of skills. Records the new version only when every tool
+/// got it, so the next update retries the others. Returns the skills that failed.
+async fn update_project_skills(
+    config: &mut ProjectConfig,
+    updates: &[(String, crate::models::Skill)],
+) -> Vec<String> {
+    let mut failed = Vec::new();
+    for (id, skill) in updates {
+        println!("\nUpdating '{}' (project)...", skill.name);
+        let tools = tools_with_copies(id, &config.tools);
+        if update_copies(skill, id, &tools, Scope::Project).await {
+            config.update_skill_sha(id, &skill.commit_sha);
+        } else {
+            failed.push(id.clone());
+        }
+    }
+    failed
+}
+
+/// Returns whether every tool got the new version.
+async fn update_copies(
+    skill: &crate::models::Skill,
+    id: &str,
+    tools: &[String],
+    scope: Scope,
+) -> bool {
+    let (client, cache) = (GitHubClient::new(), ArchiveCache::new());
+    match install_registry_skill(skill, id, tools, scope, &client, &cache).await {
+        Ok(results) => {
+            print_install_summary(&results, &skill.name);
+            results.iter().all(|r| r.success)
+        }
+        Err(e) => {
+            println!("Failed to update '{}': {}", id, e);
+            false
+        }
+    }
+}
+
+/// Returns the project tools to update or remove a skill for. Pi can have its own
+/// copy from before Codex was selected, even when Codex covers it now.
+fn tools_with_copies(id: &str, tools: &[String]) -> Vec<String> {
+    let (mut physical, covered) = resolve_pi_coverage(id, tools);
+    physical.extend(
+        covered
+            .into_iter()
+            .filter(|tool| skill_exists_on_disk(tool, Scope::Project, id)),
+    );
+    physical
+}
+
+/// Returns the tools that need a project copy of a skill: they have none, and do
+/// not have the skill globally either.
+fn tools_missing_copy(id: &str, tools: &[String], global_config: &GlobalConfig) -> Vec<String> {
+    let (mut physical, _) = resolve_pi_coverage(id, tools);
+    physical.retain(|tool| {
+        !skill_exists_on_disk(tool, Scope::Project, id)
+            && !global_config.is_skill_covered_for_tool(tool, id)
+    });
+    physical
+}
+
+/// Returns the recorded project skills that no selected tool has a project copy of,
+/// and that some selected tool still needs.
+pub(super) fn skills_without_copy(
+    config: &ProjectConfig,
+    global_config: &GlobalConfig,
+) -> Vec<String> {
+    let mut ids: Vec<String> = config
+        .installed_skills
+        .keys()
+        .filter(|id| {
+            !config
+                .tools
+                .iter()
+                .any(|tool| skill_exists_on_disk(tool, Scope::Project, id))
+                && !tools_missing_copy(id, &config.tools, global_config).is_empty()
+        })
+        .cloned()
+        .collect();
+    ids.sort();
+    ids
+}
+
+/// Installs the recorded project skills for each selected tool that lacks them, such
+/// as a newly selected one. Goes by what is on disk, so a failed install is retried
+/// next time. Returns whether any were missing.
+pub(super) async fn install_missing_copies(
+    config: &mut ProjectConfig,
+    global_config: &GlobalConfig,
+    registry: &Registry,
+    copy_from: &[String],
+    skip: &[String],
+) -> bool {
+    let mut found = false;
+    for (id, info) in config.installed_skills.iter_mut() {
+        if skip.contains(id) {
+            continue;
+        }
+        let missing = tools_missing_copy(id, &config.tools, global_config);
+        if !missing.is_empty() {
+            found = true;
+            install_copies(registry, id, info, copy_from, &missing, Scope::Project).await;
+        }
+
+        let (_, covered) = resolve_pi_coverage(id, &config.tools);
+        if !covered.is_empty() && skill_exists_on_disk("codex", Scope::Project, id) {
+            // Pi would see its own copy and the Codex one as duplicates.
+            for result in uninstall_registry_skill(registry, id, &covered, Scope::Project) {
+                if let Some(e) = result.error {
+                    println!(
+                        "Failed to remove the {} copy of '{}': {}",
+                        result.tool, id, e
+                    );
+                }
+            }
+        }
+        info.covered_tools = covered;
+    }
+    found
+}
+
+/// Repairs bundles that earlier versions installed without a Claude Code manifest.
+/// Returns whether there were any.
+fn show_bundles_to_claude_code() -> Result<bool> {
+    let mut installed: Vec<(Scope, String)> = GlobalConfig::load()
+        .list_all_skills()
+        .into_iter()
+        .filter(|(tool, ..)| tool == "claude-code")
+        .map(|(_, id, _)| (Scope::Global, id))
+        .collect();
+    if let Some(config) = load_project_config(Path::new(".rulesify.toml"))? {
+        if config.tools.iter().any(|tool| tool == "claude-code") {
+            let ids = config.installed_skills.into_keys();
+            installed.extend(ids.map(|id| (Scope::Project, id)));
+        }
+    }
+
+    let mut found = false;
+    for (scope, id) in installed {
+        if add_claude_manifest(&get_skill_folder("claude-code", scope, &id))? {
+            println!("Claude Code can now find the skills in '{}'.", id);
+            found = true;
+        }
+    }
+    Ok(found)
+}
+
+async fn add_missing_copies() -> Result<bool> {
+    let registry = load_builtin()?;
+    let mut config = GlobalConfig::load();
+    let mut found = false;
+
+    let path = Path::new(".rulesify.toml");
+    if let Some(mut project_config) = load_project_config(path)? {
+        let tools = project_config.tools.clone();
+        found = install_missing_copies(&mut project_config, &config, &registry, &tools, &[]).await;
+        std::fs::write(path, toml::to_string_pretty(&project_config)?)?;
+    }
+
+    // Older versions recorded Pi as covered by any tool, but it only reads Codex's.
+    for (tool, id, info) in config.list_all_skills() {
+        if !config
+            .get_covered_tools(&tool, &id)
+            .iter()
+            .any(|t| t == "pi")
+            || config.is_skill_installed_for_tool("codex", &id)
+        {
+            continue;
+        }
+        found = true;
+        if !config.is_skill_installed_for_tool("pi", &id) {
+            if !install_copies(
+                &registry,
+                &id,
+                &info,
+                std::slice::from_ref(&tool),
+                &["pi".to_string()],
+                Scope::Global,
+            )
+            .await
+            {
+                continue;
+            }
+            config.add_skill("pi", &id, &info.source, &info.commit_sha, vec![]);
+        }
+        config.add_skill(&tool, &id, &info.source, &info.commit_sha, vec![]);
+    }
+    if found {
+        config.save()?;
+    }
+    Ok(found)
+}
+
+/// Installs the version the other tools have, so later updates treat them alike. A
+/// skill that has left the registry is copied from one of the `copy_from` tools.
+async fn install_copies(
+    registry: &Registry,
+    id: &str,
+    info: &InstalledSkill,
+    copy_from: &[String],
+    tools: &[String],
+    scope: Scope,
+) -> bool {
+    let results = if let Some(mut skill) = registry.get_skill(id).cloned() {
+        let missing_deps = check_all_dependencies(&skill.dependencies);
+        if !missing_deps.is_empty() {
+            println!(
+                "Cannot install '{}' for {}: it needs {}.",
+                id,
+                tools.join(", "),
+                missing_deps.join(", ")
+            );
+            return false;
+        }
+        println!("Installing '{}' for {}...", id, tools.join(", "));
+        skill.source_url = info.source.clone();
+        skill.commit_sha = info.commit_sha.clone();
+        let (client, cache) = (GitHubClient::new(), ArchiveCache::new());
+        install_registry_skill(&skill, id, tools, scope, &client, &cache).await
+    } else if let Some(from) = copy_from
+        .iter()
+        .find(|tool| skill_exists_on_disk(tool, scope, id))
+    {
+        println!("Copying '{}' from {} to {}...", id, from, tools.join(", "));
+        copy_installed_skill(id, from, tools, scope)
+    } else {
+        println!(
+            "Cannot install '{}' for {}: it is no longer in the registry.",
+            id,
+            tools.join(", ")
+        );
+        return false;
+    };
+
+    match results {
+        Ok(results) => {
+            print_install_summary(&results, id);
+            // A partial copy would count as installed and never be retried.
+            let failed: Vec<String> = results
+                .into_iter()
+                .filter(|r| !r.success)
+                .map(|r| r.tool)
+                .collect();
+            uninstall_skill(id, &failed, scope);
+            failed.is_empty()
+        }
+        Err(e) => {
+            println!("Failed to install '{}': {}", id, e);
+            false
+        }
+    }
+}
+
+/// Installs GSD Core over copies from the older get-shit-done-cc package. Looks on
+/// disk because earlier rulesify versions lost track of gsd after installing it.
+/// Returns whether it found any.
+fn move_old_gsd_installs() -> Result<bool> {
+    let registry = load_builtin()?;
+    let Some(skill) = registry.get_skill("gsd") else {
+        return Ok(false);
+    };
+    let Some(InstallAction::Npx { package, args, .. }) = &skill.install_action else {
+        return Ok(false);
+    };
+
+    let in_home = dirs::home_dir()
+        .is_some_and(|home| Path::new(".").canonicalize().ok() == home.canonicalize().ok());
+    let mut found = false;
+    for scope in [Scope::Project, Scope::Global] {
+        if scope == Scope::Project && in_home {
+            continue;
+        }
+        let mut tools: Vec<String> = ["claude-code", "codex", "cursor", "opencode"]
+            .into_iter()
+            .filter(|tool| has_gsd(tool, scope, "get-shit-done"))
+            .map(str::to_string)
+            .collect();
+        if tools.is_empty() {
+            continue;
+        }
+        found = true;
+
+        let missing_deps = check_all_dependencies(&skill.dependencies);
+        if !missing_deps.is_empty() {
+            println!(
+                "\nKeeping the old gsd: GSD Core needs {}. Install that, then run `rulesify skill update` again.",
+                missing_deps.join(", ")
+            );
+            break;
+        }
+
+        // The older package did not support Pi.
+        let uses_pi = if scope == Scope::Global {
+            let config = GlobalConfig::load();
+            tools.iter().any(|tool| {
+                config
+                    .get_covered_tools(tool, "gsd")
+                    .contains(&"pi".to_string())
+            })
+        } else {
+            load_project_config(Path::new(".rulesify.toml"))?
+                .is_some_and(|config| config.tools.contains(&"pi".to_string()))
+        };
+        if uses_pi && !has_gsd("pi", scope, "gsd-core") {
+            tools.push("pi".to_string());
+        }
+
+        let level = if scope == Scope::Global {
+            "global"
+        } else {
+            "project"
+        };
+        println!(
+            "\nMoving old gsd to GSD Core ({}: {})...",
+            level,
+            tools.join(", ")
+        );
+        let results = execute_npx_install(package, args, &tools, scope);
+        print_install_summary(&results, &skill.name);
+        if results.iter().any(|r| !r.success) {
+            println!("Run `rulesify skill update` again to retry.");
+        }
+        let moved: Vec<String> = results
+            .into_iter()
+            .filter(|r| r.success)
+            .map(|r| r.tool)
+            .collect();
+        if moved.is_empty() {
+            continue;
+        }
+
+        if scope == Scope::Global {
+            let mut config = GlobalConfig::load();
+            for tool in &moved {
+                config.add_skill(tool, "gsd", &skill.source_url, &skill.commit_sha, vec![]);
+            }
+            config.save()?;
+        } else {
+            let path = Path::new(".rulesify.toml");
+            let mut config = load_project_config(path)?.unwrap_or_default();
+            if config.tools.is_empty() {
+                config.tools = moved;
+            }
+            config.add_skill("gsd", &skill.source_url, &skill.commit_sha, scope, vec![]);
+            std::fs::write(path, toml::to_string_pretty(&config)?)?;
+        }
+    }
+    Ok(found)
 }
 
 async fn load_registry() -> Result<Registry> {
@@ -720,5 +1022,55 @@ mod tests {
         assert!(needs_registry_update(true, "2026-07-20", "2026-06-15"));
         assert!(needs_registry_update(true, "2026-06-15", "2026-06-15"));
         assert!(needs_registry_update(true, "", "2026-06-15"));
+    }
+
+    #[tokio::test]
+    async fn a_failed_update_keeps_the_old_version_recorded() {
+        let mut skill = load_builtin().unwrap().get_skill("gsd").unwrap().clone();
+        skill.commit_sha = "new".to_string();
+        let mut config = ProjectConfig::new();
+        config.tools = vec!["tool-without-an-installer".to_string()];
+        config.add_skill("gsd", &skill.source_url, "old", Scope::Project, vec![]);
+
+        let failed = update_project_skills(&mut config, &[("gsd".to_string(), skill)]).await;
+
+        assert_eq!(failed, ["gsd"]);
+        assert_eq!(config.installed_skills["gsd"].commit_sha, "old");
+    }
+
+    #[test]
+    #[serial_test::serial]
+    fn only_tools_without_the_skill_are_missing_a_copy() {
+        let dir = tempfile::tempdir().unwrap();
+        let skill = dir.path().join(".claude/skills/tdd");
+        std::fs::create_dir_all(&skill).unwrap();
+        std::fs::write(skill.join("SKILL.md"), "x").unwrap();
+        let mut global_config = GlobalConfig::new();
+        global_config.add_skill("opencode", "tdd", "source", "sha", vec![]);
+        let missing = |tools: &[&str]| {
+            let tools: Vec<String> = tools.iter().map(|t| t.to_string()).collect();
+            tools_missing_copy("tdd", &tools, &global_config)
+        };
+
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(dir.path()).unwrap();
+        let without_codex = missing(&["claude-code", "cursor", "opencode", "pi"]);
+        let with_codex = missing(&["claude-code", "codex", "pi"]);
+        let without_copy = |tools: &[&str]| {
+            let mut config = ProjectConfig::new();
+            config.tools = tools.iter().map(|t| t.to_string()).collect();
+            config.add_skill("tdd", "source", "sha", Scope::Project, vec![]);
+            skills_without_copy(&config, &global_config)
+        };
+        let swapped = without_copy(&["cursor"]);
+        let swapped_to_global = without_copy(&["opencode"]);
+        let kept_claude = without_copy(&["claude-code", "cursor"]);
+        std::env::set_current_dir(original_dir).unwrap();
+
+        assert_eq!(without_codex, ["cursor", "pi"]);
+        assert_eq!(with_codex, ["codex"]);
+        assert_eq!(swapped, ["tdd"]);
+        assert!(swapped_to_global.is_empty());
+        assert!(kept_claude.is_empty());
     }
 }

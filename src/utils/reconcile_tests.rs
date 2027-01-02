@@ -407,4 +407,23 @@ mod tests {
         assert_eq!(removed.len(), 1);
         assert!(config.installed_skills.is_empty());
     }
+
+    #[test]
+    #[serial_test::serial]
+    fn gsd_is_found_where_its_own_installer_puts_it() {
+        let dir = tempfile::tempdir().unwrap();
+        for folder in [".codex/gsd-core", ".cursor/get-shit-done"] {
+            fs::create_dir_all(dir.path().join(folder)).unwrap();
+            fs::write(dir.path().join(folder).join("VERSION"), "1").unwrap();
+        }
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(dir.path()).unwrap();
+        let found: Vec<_> = ["claude-code", "codex", "cursor"]
+            .into_iter()
+            .filter(|tool| skill_exists_on_disk(tool, Scope::Project, "gsd"))
+            .collect();
+        std::env::set_current_dir(original_dir).unwrap();
+
+        assert_eq!(found, vec!["codex", "cursor"]);
+    }
 }

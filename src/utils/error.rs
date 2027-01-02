@@ -41,7 +41,7 @@ pub enum RulesifyError {
     #[error("Skill parse error: {0}")]
     SkillParse(String),
 
-    #[error("Missing dependency '{dependency}' required for skill '{skill}'. Install {dependency} first.")]
+    #[error("'{skill}' needs {dependency}. Install that first, then try again.")]
     DependencyMissing { dependency: String, skill: String },
 }
 

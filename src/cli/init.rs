@@ -1,7 +1,8 @@
+use crate::cli::skill::{install_missing_copies, print_official_plugin_note, skills_without_copy};
 use crate::fetcher::ArchiveCache;
 use crate::installer::{
     execute_npx_install, install_mega_skill, install_skill, print_install_summary,
-    print_uninstall_summary, resolve_pi_coverage, uninstall_skill,
+    print_uninstall_summary, resolve_pi_coverage, uninstall_registry_skill,
 };
 use crate::models::{GlobalConfig, InstallAction, ProjectConfig, Registry, Scope};
 use crate::registry::{load_builtin, load_curation, GitHubClient};
@@ -53,17 +54,17 @@ pub async fn run(verbose: bool) -> Result<()> {
         .cloned()
         .collect();
 
+    let registry = load_registry().await?;
+
     if tools.is_empty() {
         if let Some(mut config) = existing_config {
-            remove_tool_skills(&config, &deselected_tools);
+            remove_tool_skills(&registry, &config, &deselected_tools);
             config.tools.clear();
             std::fs::write(config_path, toml::to_string_pretty(&config)?)?;
         }
         println!("No tools selected. Exiting.");
         return Ok(());
     }
-
-    let registry = load_registry().await?;
 
     if registry.skills.is_empty() {
         println!("No skills available in registry.");
@@ -127,22 +128,27 @@ pub async fn run(verbose: bool) -> Result<()> {
     let client = GitHubClient::new();
     let cache = ArchiveCache::new();
     let mut config = existing_config.unwrap_or_default();
-    config.tools = tools.clone();
-    remove_tool_skills(&config, &deselected_tools);
+    let previous_tools = std::mem::replace(&mut config.tools, tools.clone());
 
     if !result.removed.is_empty() {
         println!("\nRemoving {} skills...", result.removed.len());
         let mut global_removed = false;
         for (id, scope) in &result.removed {
-            let results = uninstall_skill(id, &tools, *scope);
+            let mut remove_from = tools.clone();
+            if *scope == Scope::Project && config.installed_skills.contains_key(id) {
+                remove_from.extend(deselected_tools.iter().cloned());
+            }
+            let results = uninstall_registry_skill(&registry, id, &remove_from, *scope);
             print_uninstall_summary(&results, id);
             match scope {
                 Scope::Project => {
-                    config.remove_skill(id);
+                    if results.iter().all(|r| r.folder_deleted) {
+                        config.remove_skill(id);
+                    }
                 }
                 Scope::Global => {
-                    for tool in &tools {
-                        global_config.remove_skill(tool, id);
+                    for result in results.iter().filter(|r| r.folder_deleted) {
+                        global_config.remove_skill(&result.tool, id);
                     }
                     global_removed = true;
                 }
@@ -153,6 +159,35 @@ pub async fn run(verbose: bool) -> Result<()> {
         }
     }
 
+    // A skill that could only be removed from some tools must not come back.
+    let removed: Vec<String> = result.removed.iter().map(|(id, _)| id.clone()).collect();
+    let found_missing = install_missing_copies(
+        &mut config,
+        &global_config,
+        &registry,
+        &previous_tools,
+        &removed,
+    )
+    .await;
+
+    // Clean up last: a deselected tool can hold the only copy of a skill.
+    let without_copy = skills_without_copy(&config, &global_config);
+    if deselected_tools.is_empty() || without_copy.is_empty() {
+        remove_tool_skills(&registry, &config, &deselected_tools);
+    } else {
+        println!(
+            "\nKeeping {} and its skills, because these are not installed for any selected tool: {}",
+            deselected_tools.join(", "),
+            without_copy.join(", ")
+        );
+        println!("Run `rulesify` and deselect it again to retry, or remove those skills first with `rulesify skill remove <id>`.");
+        config.tools.extend(
+            previous_tools
+                .into_iter()
+                .filter(|tool| deselected_tools.contains(tool)),
+        );
+    }
+
     if !result.added.is_empty() {
         println!("\nInstalling {} skills...", result.added.len());
         let mut install_errors: Vec<(String, String)> = Vec::new();
@@ -160,7 +195,7 @@ pub async fn run(verbose: bool) -> Result<()> {
         for (id, skill) in &result.added {
             let (tools_with_global, tools_to_install): (Vec<_>, Vec<_>) =
                 tools.iter().cloned().partition(|tool| {
-                    // Check both direct install and coverage (e.g. Pi covered by another agent)
+                    // Check both direct install and coverage (e.g. Pi covered by Codex)
                     global_config.is_skill_covered_for_tool(tool, id)
                 });
 
@@ -176,24 +211,17 @@ pub async fn run(verbose: bool) -> Result<()> {
                 continue;
             }
 
-            // Resolve Pi coverage: skip physical install for Pi when other agents
-            // cover it, to avoid Pi finding skills in duplicate locations.
-            let (physical_tools, covered_tools) = resolve_pi_coverage(&tools_to_install);
+            let (physical_tools, covered_tools) = resolve_pi_coverage(id, &tools_to_install);
 
             if !covered_tools.is_empty() {
-                println!(
-                    "Pi is covered by other agents — skipping physical install for pi, marking in registry."
-                );
+                println!("Pi reads the skills installed for Codex, so it needs no separate copy.");
             }
 
             let missing_deps = check_all_dependencies(&skill.dependencies);
             if !missing_deps.is_empty() {
                 let deps_str = missing_deps.join(", ");
-                println!(
-                    "Skipping '{}' - missing dependencies: {}",
-                    skill.name, deps_str
-                );
-                install_errors.push((skill.name.clone(), deps_str));
+                println!("Skipping '{}': it needs {}", skill.name, deps_str);
+                install_errors.push((skill.name.clone(), format!("needs {}", deps_str)));
                 continue;
             }
 
@@ -222,24 +250,8 @@ pub async fn run(verbose: bool) -> Result<()> {
                         }
                     }
                 }
-                Some(InstallAction::Npx {
-                    package,
-                    args,
-                    uninstall_flag,
-                }) => {
-                    match execute_npx_install(
-                        package,
-                        args,
-                        uninstall_flag.as_deref(),
-                        &physical_tools,
-                        Scope::Project,
-                    ) {
-                        Ok(r) => r,
-                        Err(e) => {
-                            install_errors.push((skill.name.clone(), e.to_string()));
-                            continue;
-                        }
-                    }
+                Some(InstallAction::Npx { package, args, .. }) => {
+                    execute_npx_install(package, args, &physical_tools, Scope::Project)
                 }
                 _ => {
                     match install_skill(skill, id, &physical_tools, Scope::Project, &client, &cache)
@@ -261,6 +273,9 @@ pub async fn run(verbose: bool) -> Result<()> {
                 Scope::Project,
                 covered_tools.clone(),
             );
+            if results.iter().any(|r| r.success) {
+                print_official_plugin_note(id, &tools_to_install, Scope::Project);
+            }
         }
 
         if !install_errors.is_empty() {
@@ -271,7 +286,7 @@ pub async fn run(verbose: bool) -> Result<()> {
         }
     }
 
-    if result.added.is_empty() && result.removed.is_empty() {
+    if result.added.is_empty() && result.removed.is_empty() && !found_missing {
         println!("\nNo changes to skills.");
     }
 
@@ -281,13 +296,13 @@ pub async fn run(verbose: bool) -> Result<()> {
     Ok(())
 }
 
-fn remove_tool_skills(config: &ProjectConfig, tools: &[String]) {
+fn remove_tool_skills(registry: &Registry, config: &ProjectConfig, tools: &[String]) {
     if tools.is_empty() || config.installed_skills.is_empty() {
         return;
     }
     println!("\nCleaning up skills for deselected tools...");
     for id in config.installed_skills.keys() {
-        let results = uninstall_skill(id, tools, Scope::Project);
+        let results = uninstall_registry_skill(registry, id, tools, Scope::Project);
         print_uninstall_summary(&results, id);
     }
 }
@@ -347,7 +362,11 @@ mod tests {
 
         let original_dir = std::env::current_dir().unwrap();
         std::env::set_current_dir(dir.path()).unwrap();
-        remove_tool_skills(&config, &["claude-code".to_string()]);
+        remove_tool_skills(
+            &load_builtin().unwrap(),
+            &config,
+            &["claude-code".to_string()],
+        );
         std::env::set_current_dir(original_dir).unwrap();
 
         assert!(!dir.path().join(".claude/skills/linear").exists());

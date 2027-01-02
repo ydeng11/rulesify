@@ -74,4 +74,25 @@ mod tests {
         let deserialized: Skill = serde_json::from_str(&serialized).unwrap();
         assert!(deserialized.is_mega_skill);
     }
+
+    #[test]
+    fn folder_url_points_at_the_folder_that_gets_installed() {
+        let registry = crate::registry::load_builtin().unwrap();
+        for (id, expected) in [
+            (
+                "superpowers",
+                "https://github.com/obra/superpowers/tree/main/skills",
+            ),
+            (
+                "youtube-agent-skill",
+                "https://github.com/Jakeschincariol/youtube-agent-skill/tree/main/skills",
+            ),
+            (
+                "openai-pdf",
+                "https://github.com/openai/skills/tree/main/skills/.curated/pdf",
+            ),
+        ] {
+            assert_eq!(registry.get_skill(id).unwrap().folder_url(), expected);
+        }
+    }
 }

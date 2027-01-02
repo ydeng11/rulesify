@@ -783,7 +783,11 @@ type = "npx"
 
 [skills.ffmpeg-skill.install_action.value]
 package = "ffmpeg-skill"
-args = ["setup"]
+args = [
+    "setup",
+    "--dir",
+    "{skills_dir}",
+]
 
 [skills.figma]
 name = "figma"
@@ -1180,9 +1184,9 @@ folder = "skills/productivity/grilling"
 
 [skills.gsd]
 name = "gsd"
-description = "Get Shit Done - A comprehensive project management system for solo developers using Claude agents. Spec-driven development with context engineering and meta-prompting."
-source_url = "https://github.com/gsd-build/get-shit-done/tree/main/"
-stars = 63996
+description = "GSD Core - Spec-driven development system that takes coding agents from plan to verified ship, with context engineering and meta-prompting. Continues Get Shit Done."
+source_url = "https://github.com/open-gsd/gsd-core/tree/main/"
+stars = 12740
 commit_sha = ""
 context_size = 0
 domain = "development"
@@ -1190,7 +1194,7 @@ last_updated = "2026-12-27"
 tags = ["mega-skill"]
 is_mega_skill = true
 dependencies = [
-    "node",
+    "node>=24",
     "npx",
 ]
 
@@ -1198,8 +1202,8 @@ dependencies = [
 type = "npx"
 
 [skills.gsd.install_action.value]
-package = "get-shit-done-cc"
-args = ["@latest"]
+package = "@opengsd/gsd-core@latest"
+args = []
 
 [skills.guizang-social-card-skill]
 name = "guizang-social-card-skill"
@@ -1625,7 +1629,7 @@ folder = "skills/.curated/linear"
 [skills.linkedin-skills]
 name = "linkedin-skills"
 description = "Twelve LinkedIn skills that write human-sounding posts from 20 hook formulas, repurpose tweets and videos, draft comments and replies, plan content, and optimize profiles."
-source_url = "https://github.com/sergebulaev/linkedin-skills/tree/main/.codex-marketplace/linkedin-skills"
+source_url = "https://github.com/sergebulaev/linkedin-skills/tree/main/"
 stars = 6525
 commit_sha = "5fee38cb1736ff6e28d6cb2360fd04239622517f"
 context_size = 1300
@@ -2528,13 +2532,13 @@ folder = "."
 
 [skills.superpowers]
 name = "superpowers"
-description = "Complete software development methodology for coding agents - brainstorming, test-driven development, systematic debugging, writing plans, executing plans, and more. Skills trigger automatically for mandatory workflows."
+description = "Complete software development methodology for coding agents - brainstorming, test-driven development, systematic debugging, writing plans, executing plans, and more. Installs the skills only. In most tools, the official plugin also tells the agent to use them in every session."
 source_url = "https://github.com/obra/superpowers/tree/main/"
 stars = 344326
-commit_sha = ""
+commit_sha = "522986dabe61efd8bee711a6ffe30df679cf6195"
 context_size = 0
 domain = "development"
-last_updated = "2026-12-27"
+last_updated = "2026-12-12"
 tags = ["mega-skill"]
 is_mega_skill = true
 dependencies = []
@@ -2551,10 +2555,10 @@ name = "taste-skill"
 description = "Taste-Skill - gives your AI good taste. Stops the AI from generating boring, generic slop. Collection of skills for image generation, minimalism, output quality, and taste-aware prompting."
 source_url = "https://github.com/Leonxlnx/taste-skill/tree/main/"
 stars = 134067
-commit_sha = ""
+commit_sha = "8c8be5a24a8a75e803079bdc9424bafc6dd89e0b"
 context_size = 0
 domain = "development"
-last_updated = "2026-12-27"
+last_updated = "2026-12-17"
 tags = ["mega-skill"]
 is_mega_skill = true
 dependencies = []
@@ -2864,7 +2868,7 @@ folder = "skills/react-best-practices"
 [skills.video-shotcraft]
 name = "video-shotcraft"
 description = "Create cinematic, editable product promo videos from a frontend project or webpage with Remotion, real page captures, shot cards, beat sync, and sound design."
-source_url = "https://github.com/Vincentwei1021/video-shotcraft/tree/main/"
+source_url = "https://github.com/Vincentwei1021/video-shotcraft/tree/main"
 stars = 26387
 commit_sha = "24243efc76d8b73f5d21345f3bd077eb68ad7777"
 context_size = 5436
@@ -2879,10 +2883,10 @@ is_mega_skill = false
 dependencies = []
 
 [skills.video-shotcraft.install_action]
-type = "command"
+type = "copy"
 
 [skills.video-shotcraft.install_action.value]
-value = "npx skills add Vincentwei1021/video-shotcraft"
+folder = "."
 
 [skills.wait-what]
 name = "wait-what"
@@ -3093,7 +3097,7 @@ folder = "skills/.curated/yeet"
 [skills.youtube-agent-skill]
 name = "youtube-agent-skill"
 description = "Eleven skills that run a YouTube channel: scored hooks and scripts, Shorts, edit notes, titles and thumbnails, SEO, chapters, retention, comments, and channel audits."
-source_url = "https://github.com/Jakeschincariol/youtube-agent-skill/tree/main/skills"
+source_url = "https://github.com/Jakeschincariol/youtube-agent-skill/tree/main/"
 stars = 9541
 commit_sha = "a2feb2104981a375ffd4f87ee04f4f5344ac43c6"
 context_size = 671

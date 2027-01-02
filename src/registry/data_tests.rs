@@ -175,11 +175,11 @@ mod tests {
 
         assert!(matches!(
             action("ffmpeg-skill"),
-            Some(InstallAction::Npx { package, args, .. }) if package == "ffmpeg-skill" && args == ["setup"]
+            Some(InstallAction::Npx { package, args, .. }) if package == "ffmpeg-skill" && args == ["setup", "--dir", "{skills_dir}"]
         ));
         assert!(matches!(
             action("video-shotcraft"),
-            Some(InstallAction::Command { value }) if value == "npx skills add Vincentwei1021/video-shotcraft"
+            Some(InstallAction::Copy { folder }) if folder == "."
         ));
         for (id, source) in [
             ("linkedin-skills", ".codex-marketplace/linkedin-skills"),
@@ -190,6 +190,17 @@ mod tests {
                 Some(InstallAction::MegaSkillCopy { source_folder, dest_name })
                     if source_folder == source && dest_name == id
             ));
+        }
+    }
+
+    #[test]
+    fn bundles_point_at_the_repo_root_and_pin_a_commit() {
+        for (id, skill) in &load_builtin().unwrap().skills {
+            if let Some(InstallAction::MegaSkillCopy { .. }) = &skill.install_action {
+                let source = crate::installer::parse_source_url(&skill.source_url).unwrap();
+                assert_eq!(source.folder, "", "{id} repeats its source_folder");
+                assert_eq!(skill.commit_sha.len(), 40, "{id} would never be updated");
+            }
         }
     }
 

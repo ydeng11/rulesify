@@ -13,11 +13,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - **Optional Workflow**: The Matt Pocock workflow is no longer preselected on a project's first run. Skills whose detect rules match the project still are
+- **gsd Moved**: `gsd` now installs GSD Core (`@opengsd/gsd-core`), the maintained continuation of Get Shit Done, and installs for Pi, also when other tools are selected. `rulesify skill update` moves copies of the older `get-shit-done-cc` package to it. Installing or moving needs Node 24 or newer, which rulesify now checks
+- **Superpowers Description**: The `superpowers` description no longer says its skills trigger automatically, which needs the official plugin. Installing it now shows how to get that plugin for each selected tool except Codex, where the plugin adds no startup prompt
 
 ### Fixed
+- Selecting another AI tool in a project now installs the project's existing skills for it. `rulesify skill update` does the same for tools selected earlier
+- Swapping one AI tool for another installs the skills for the new tool before removing the old tool's copies. If an install fails and would leave a skill with no copy, the old tool is kept. Skills that have left the registry are copied from the old tool
+- Pi now gets its own copy of each skill unless Codex is selected. Pi does not read the skills of Claude Code, Cursor, or OpenCode, so it could not see them. `rulesify skill update` adds the missing copies
 - Pressing Esc in the tool picker or skill selector now cancels without changes. It could delete the project's skill folders, including hand-written skills
 - Deselecting an AI tool now removes only the skills rulesify installed for it, instead of its whole project skills folder
+- Removing `gsd` now runs its own uninstaller, including for copies installed from the older `get-shit-done-cc` package. rulesify also keeps track of `gsd` after it is installed
+- `rulesify skill add gsd --agent-mode` prints the exact command for each selected tool and the Node version it needs, instead of steps for copying a `SKILL.md` that does not exist
+- `rulesify skill add <id> --agent-mode` now tells the agent to copy the whole skill folder, with its scripts and references, instead of only `SKILL.md`. The folder is named after the skill's id, as in a normal install
+- Claude Code now finds the skills in `superpowers`, `taste-skill` and `youtube-agent-skill`, as `superpowers:brainstorming` and so on. It does not search inside a bundle's folder, so rulesify adds a plugin manifest there that lists them. `rulesify skill update` adds it to bundles installed earlier. Needs Claude Code 2.1.157 or newer
+- `rulesify skill update` now updates `superpowers` and `taste-skill`. The registry recorded no version for them, so they never looked outdated
+- `rulesify skill update` retries a failed update next time. It recorded the new version even when copying to a tool failed. It now also keeps the old copy until the new one is ready, goes on to the other skills after a failed download, and exits with an error that lists what failed
 - An interrupted unpack of a downloaded skill no longer makes every later install of it fail or install incomplete files
+- `linkedin-skills`, `youtube-agent-skill`, `ffmpeg-skill` and `video-shotcraft` now install. The first three failed, and `video-shotcraft` printed an install command without running it
+- `--agent-mode` no longer asks for a separate Pi copy when Codex is selected, as in a normal install
+- A skill that could not be removed stays in the config, so removal can be retried
 - Confirming the skill selector no longer deletes installed skills that have left the registry
 - Deselecting every installed skill in the selector now removes them instead of exiting without changes
 - `.rulesify.toml` keeps the selected AI tools after the last skill is removed

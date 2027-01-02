@@ -123,8 +123,9 @@ fn get_tool_base_path(tool: &str) -> &'static str {
 }
 
 pub fn generate_install_instructions(
-    skill_name: &str,
-    source_url: &str,
+    skill_id: &str,
+    folder_url: &str,
+    is_bundle: bool,
     tools: &[String],
     scope: Scope,
 ) -> String {
@@ -138,23 +139,59 @@ pub fn generate_install_instructions(
     output.push_str(&format!("Scope: {} level\n\n", scope_label));
 
     for tool in tools {
-        let skill_path = get_skill_path(tool, scope, skill_name);
-        let skill_folder = get_skill_folder(tool, scope, skill_name);
-
         output.push_str(&format!("## {} ({})\n\n", tool, scope_label));
-        output.push_str(&format!("1. Fetch SKILL.md from:\n   {}\n\n", source_url));
         output.push_str(&format!(
-            "2. Create folder:\n   {}\n\n",
-            skill_folder.display()
+            "1. Download this whole folder, with every file and subfolder in it:\n   {}\n\n",
+            folder_url
         ));
         output.push_str(&format!(
-            "3. Copy SKILL.md to:\n   {}\n\n",
-            skill_path.display()
+            "2. Put its contents in this folder, replacing it if it exists:\n   {}\n\n",
+            get_skill_folder(tool, scope, skill_id).display()
         ));
+        if is_bundle && tool == "claude-code" {
+            output.push_str(&format!(
+                "3. If that folder has no SKILL.md directly in it, create {}/.claude-plugin/plugin.json. \
+                 In \"skills\", list every direct subfolder that has a SKILL.md, or Claude Code will not find them:\n   \
+                 {{\"name\": \"{}\", \"skills\": [\"./<subfolder>\", \"./<subfolder>\"]}}\n\n",
+                get_skill_folder(tool, scope, skill_id).display(),
+                skill_id
+            ));
+        }
         output.push_str("---\n\n");
     }
 
     output
+}
+
+/// Points to the official superpowers plugin, which also tells the agent at session
+/// start to use the skills. Codex is left out because its plugin does not do that.
+pub fn official_plugin_note(skill_id: &str, tools: &[String]) -> Option<String> {
+    if skill_id != "superpowers" {
+        return None;
+    }
+    let commands: Vec<String> = tools
+        .iter()
+        .filter_map(|tool| match tool.as_str() {
+            "claude-code" => {
+                Some("Claude Code: /plugin install superpowers@claude-plugins-official")
+            }
+            "cursor" => Some("Cursor: /add-plugin superpowers"),
+            "opencode" => Some(
+                "OpenCode: follow https://github.com/obra/superpowers/blob/main/.opencode/INSTALL.md",
+            ),
+            "pi" => Some("Pi: pi install git:github.com/obra/superpowers"),
+            _ => None,
+        })
+        .map(|command| format!("  {}", command))
+        .collect();
+    if commands.is_empty() {
+        return None;
+    }
+    Some(format!(
+        "rulesify installs only the superpowers skills. The official plugin also tells the agent \
+         to use them in every session. To get that, install the plugin instead:\n{}",
+        commands.join("\n")
+    ))
 }
 
 pub fn generate_uninstall_instructions(skill_name: &str, tools: &[String], scope: Scope) -> String {

@@ -30,8 +30,8 @@ mod tests {
 
         let gsd = SourceRepo::GsdSkills;
         assert!(gsd.is_mega_skill_collection());
-        assert_eq!(gsd.owner(), "gsd-build");
-        assert_eq!(gsd.repo(), "get-shit-done");
+        assert_eq!(gsd.owner(), "open-gsd");
+        assert_eq!(gsd.repo(), "gsd-core");
         assert_eq!(gsd.mega_skill_dest_name(), "gsd");
 
         let impeccable = SourceRepo::PbakausImpeccable;

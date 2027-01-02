@@ -1,7 +1,10 @@
-use crate::installer::tool_paths::get_skill_folder;
+use crate::installer::tool_paths::{get_skill_folder, has_gsd};
 use crate::models::{GlobalConfig, ProjectConfig, Scope};
 
 pub fn skill_exists_on_disk(tool: &str, scope: Scope, skill_id: &str) -> bool {
+    if skill_id == "gsd" {
+        return has_gsd(tool, scope, "gsd-core") || has_gsd(tool, scope, "get-shit-done");
+    }
     let skill_folder = get_skill_folder(tool, scope, skill_id);
     if !skill_folder.exists() {
         return false;

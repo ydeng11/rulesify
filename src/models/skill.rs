@@ -35,4 +35,14 @@ impl Skill {
     pub fn matches_domain(&self, domain: &str) -> bool {
         self.domain == domain
     }
+
+    pub fn folder_url(&self) -> String {
+        let url = self.source_url.trim_end_matches('/');
+        match &self.install_action {
+            Some(InstallAction::MegaSkillCopy { source_folder, .. }) => {
+                format!("{}/{}", url, source_folder)
+            }
+            _ => url.to_string(),
+        }
+    }
 }

@@ -3,7 +3,9 @@ use clap::Parser;
 use rulesify::{
     llm::{Classifier, SkillClassification},
     models::{Curation, InstallAction, Registry, Skill, SkillMetadata},
-    registry::{load_curation, GitHubClient, RegistryGenerator, SkillParser, SourceRepo},
+    registry::{
+        github::PathCommit, load_curation, GitHubClient, RegistryGenerator, SkillParser, SourceRepo,
+    },
 };
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
@@ -72,12 +74,16 @@ fn get_hardcoded_mega_skill_stars(source: SourceRepo) -> Option<u32> {
     match source {
         SourceRepo::ObraSuperpowers => Some(166_899),
         SourceRepo::ObraSuperpowersLab => Some(302),
-        SourceRepo::GsdSkills => Some(57_142),
+        SourceRepo::GsdSkills => Some(12_740),
         _ => None,
     }
 }
 
-fn create_synthetic_mega_skill(source: SourceRepo, stars: u32) -> SkillMetadata {
+fn create_synthetic_mega_skill(
+    source: SourceRepo,
+    stars: u32,
+    commit: Option<PathCommit>,
+) -> SkillMetadata {
     let skill_id = source.mega_skill_dest_name().to_string();
     let source_folder = source.mega_skill_source_folder();
     let source_url = format!(
@@ -94,7 +100,7 @@ fn create_synthetic_mega_skill(source: SourceRepo, stars: u32) -> SkillMetadata 
 
     let (description, install_action, dependencies) = match source {
         SourceRepo::ObraSuperpowers => (
-            "Complete software development methodology for coding agents - brainstorming, test-driven development, systematic debugging, writing plans, executing plans, and more. Skills trigger automatically for mandatory workflows.".to_string(),
+            "Complete software development methodology for coding agents - brainstorming, test-driven development, systematic debugging, writing plans, executing plans, and more. Installs the skills only. In most tools, the official plugin also tells the agent to use them in every session.".to_string(),
             InstallAction::mega_skill_copy("skills", "superpowers"),
             Vec::new(),
         ),
@@ -104,13 +110,13 @@ fn create_synthetic_mega_skill(source: SourceRepo, stars: u32) -> SkillMetadata 
             Vec::new(),
         ),
         SourceRepo::GsdSkills => (
-            "Get Shit Done - A comprehensive project management system for solo developers using Claude agents. Spec-driven development with context engineering and meta-prompting.".to_string(),
+            "GSD Core - Spec-driven development system that takes coding agents from plan to verified ship, with context engineering and meta-prompting. Continues Get Shit Done.".to_string(),
             InstallAction::Npx {
-                package: "get-shit-done-cc".to_string(),
-                args: vec!["@latest".to_string()],
+                package: "@opengsd/gsd-core@latest".to_string(),
+                args: Vec::new(),
                 uninstall_flag: None,
             },
-            vec!["node".to_string(), "npx".to_string()],
+            vec!["node>=24".to_string(), "npx".to_string()],
         ),
         SourceRepo::LeonxlnxTasteSkill => (
             "Taste-Skill - gives your AI good taste. Stops the AI from generating boring, generic slop. Collection of skills for image generation, minimalism, output quality, and taste-aware prompting.".to_string(),
@@ -131,12 +137,12 @@ fn create_synthetic_mega_skill(source: SourceRepo, stars: u32) -> SkillMetadata 
         source_repo: source.full_name(),
         source_folder: source_folder.to_string(),
         source_url,
-        commit_sha: String::new(),
+        last_updated: commit_date(commit.as_ref().and_then(|c| c.date.as_ref())),
+        commit_sha: commit.map(|c| c.sha).unwrap_or_default(),
         tags: vec!["mega-skill".to_string()],
         stars,
         context_size: 0,
         domain: "development".to_string(),
-        last_updated: chrono::Utc::now().format("%Y-%m-%d").to_string(),
         install_action,
         is_mega_skill: true,
         dependencies,
@@ -263,6 +269,9 @@ fn validate_registry_candidate(meta: &SkillMetadata) -> std::result::Result<(), 
             if source_folder.trim().is_empty() {
                 return Err("mega-skill copy is missing a source folder".to_string());
             }
+            if meta.commit_sha.trim().is_empty() {
+                return Err("mega-skill copy is missing commit_sha".to_string());
+            }
         }
         InstallAction::Command { .. } | InstallAction::Npx { .. } => {}
     }
@@ -343,7 +352,29 @@ async fn main() -> Result<()> {
                 | SourceRepo::GsdSkills
                 | SourceRepo::LeonxlnxTasteSkill => {
                     log::info!("Creating synthetic mega-skill for {}", source.full_name());
-                    let meta = create_synthetic_mega_skill(source, stars);
+                    let commit = if matches!(source, SourceRepo::GsdSkills) {
+                        None
+                    } else {
+                        match client
+                            .fetch_commit_for_path(
+                                source.owner(),
+                                source.repo(),
+                                source.mega_skill_source_folder(),
+                            )
+                            .await
+                        {
+                            Ok(commit) => Some(commit),
+                            Err(e) => {
+                                log::warn!(
+                                    "Failed to fetch latest commit of {}, keeping its previous entry: {}",
+                                    source.full_name(),
+                                    e
+                                );
+                                continue;
+                            }
+                        }
+                    };
+                    let meta = create_synthetic_mega_skill(source, stars, commit);
                     fetched_sources.insert(source.full_name());
                     all_skills.push(meta);
                 }

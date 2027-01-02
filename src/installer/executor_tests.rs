@@ -701,3 +701,214 @@ async fn test_uninstall_mega_skill_global_scope() {
 
     assert!(!global_path.exists());
 }
+
+#[test]
+#[serial]
+fn gsd_is_uninstalled_by_the_package_that_installed_it() {
+    let dir = TempDir::new().unwrap();
+    for file in [
+        ".claude/get-shit-done/VERSION",
+        ".codex/gsd-core/VERSION",
+        ".pi/gsd-core/VERSION",
+    ] {
+        let path = dir.path().join(file);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, "1").unwrap();
+    }
+    fs::create_dir_all(dir.path().join(".codex/get-shit-done")).unwrap();
+
+    let original_dir = std::env::current_dir().unwrap();
+    std::env::set_current_dir(dir.path()).unwrap();
+    let commands: Vec<String> = ["claude-code", "codex", "pi", "cursor"]
+        .into_iter()
+        .flat_map(|tool| {
+            crate::installer::npx_uninstall_commands("new", &[], "-u", tool, Scope::Project)
+        })
+        .map(|command| command.join(" "))
+        .collect();
+    std::env::set_current_dir(original_dir).unwrap();
+
+    assert_eq!(
+        commands,
+        [
+            "get-shit-done-cc@latest -u --claude --local",
+            "new -u --codex --local",
+            "new -u --pi --local",
+        ]
+    );
+}
+
+#[test]
+#[serial]
+fn copying_an_installed_skill_brings_its_bundled_files() {
+    let dir = TempDir::new().unwrap();
+    let source = dir.path().join(".claude/skills/gone");
+    write_skill(&source, "gone");
+    fs::create_dir_all(source.join("scripts/lib")).unwrap();
+    fs::write(source.join("scripts/lib/run.sh"), "run").unwrap();
+
+    let original_dir = std::env::current_dir().unwrap();
+    std::env::set_current_dir(dir.path()).unwrap();
+    let results = crate::installer::copy_installed_skill(
+        "gone",
+        "claude-code",
+        &["cursor".to_string(), "pi".to_string()],
+        Scope::Project,
+    );
+    std::env::set_current_dir(original_dir).unwrap();
+
+    assert!(results.unwrap().iter().all(|r| r.success));
+    for copy in [".cursor/skills/gone", ".pi/skills/pi-skills/gone"] {
+        let copy = dir.path().join(copy);
+        assert!(copy.join("SKILL.md").exists());
+        assert_eq!(
+            fs::read_to_string(copy.join("scripts/lib/run.sh")).unwrap(),
+            "run"
+        );
+    }
+    assert!(source.join("SKILL.md").exists());
+}
+
+#[test]
+#[serial]
+fn removing_another_npx_skill_deletes_its_folder_and_leaves_gsd() {
+    let dir = TempDir::new().unwrap();
+    let skill = dir.path().join(".claude/skills/ffmpeg-skill");
+    write_skill(&skill, "ffmpeg-skill");
+    let gsd = dir.path().join(".claude/get-shit-done");
+    fs::create_dir_all(&gsd).unwrap();
+    fs::write(gsd.join("VERSION"), "1").unwrap();
+
+    let registry = crate::registry::load_builtin().unwrap();
+    let original_dir = std::env::current_dir().unwrap();
+    std::env::set_current_dir(dir.path()).unwrap();
+    let results = crate::installer::uninstall_registry_skill(
+        &registry,
+        "ffmpeg-skill",
+        &["claude-code".to_string()],
+        Scope::Project,
+    );
+    std::env::set_current_dir(original_dir).unwrap();
+
+    assert!(results[0].folder_deleted);
+    assert!(!skill.exists());
+    assert!(gsd.join("VERSION").exists());
+}
+
+#[test]
+fn ffmpeg_skill_is_installed_into_the_skills_folder_of_each_tool() {
+    let registry = crate::registry::load_builtin().unwrap();
+    let Some(InstallAction::Npx { package, args, .. }) =
+        &registry.get_skill("ffmpeg-skill").unwrap().install_action
+    else {
+        panic!("ffmpeg-skill has its own installer");
+    };
+
+    for (tool, folder) in [("codex", ".agents/skills"), ("pi", ".pi/skills/pi-skills")] {
+        assert_eq!(
+            crate::installer::npx_args(package, args, None, tool, Scope::Project).unwrap(),
+            ["ffmpeg-skill", "setup", "--dir", folder]
+        );
+    }
+}
+
+#[test]
+#[cfg(unix)]
+#[serial]
+fn copying_a_skill_follows_links_to_folders() {
+    let dir = TempDir::new().unwrap();
+    let source = dir.path().join(".claude/skills/linked");
+    write_skill(&source, "linked");
+    fs::create_dir_all(source.join("demos")).unwrap();
+    fs::write(source.join("demos/a.txt"), "a").unwrap();
+    fs::create_dir_all(source.join("workbench")).unwrap();
+    std::os::unix::fs::symlink("../demos", source.join("workbench/demosrc")).unwrap();
+
+    let original_dir = std::env::current_dir().unwrap();
+    std::env::set_current_dir(dir.path()).unwrap();
+    let results = crate::installer::copy_installed_skill(
+        "linked",
+        "claude-code",
+        &["cursor".to_string()],
+        Scope::Project,
+    );
+    std::env::set_current_dir(original_dir).unwrap();
+
+    assert!(results.unwrap()[0].success);
+    let copied = dir
+        .path()
+        .join(".cursor/skills/linked/workbench/demosrc/a.txt");
+    assert_eq!(fs::read_to_string(copied).unwrap(), "a");
+}
+
+#[test]
+#[serial]
+fn bundles_get_a_manifest_that_lists_their_skills_for_claude_code_only() {
+    let dir = TempDir::new().unwrap();
+    let bundle = dir.path().join(".agents/skills/bundle");
+    write_skill(&bundle.join("writing"), "writing");
+    write_skill(&bundle.join("planning"), "planning");
+    write_skill(&bundle.join("planning/parts/step"), "step");
+    fs::create_dir_all(bundle.join("shared")).unwrap();
+    let single = dir.path().join(".agents/skills/single");
+    write_skill(&single, "single");
+    write_skill(&single.join("part"), "part");
+
+    let tools = ["claude-code".to_string(), "cursor".to_string()];
+    let original_dir = std::env::current_dir().unwrap();
+    std::env::set_current_dir(dir.path()).unwrap();
+    for id in ["bundle", "single"] {
+        crate::installer::copy_installed_skill(id, "codex", &tools, Scope::Project).unwrap();
+    }
+    std::env::set_current_dir(original_dir).unwrap();
+
+    let manifest = |folder: &str| dir.path().join(folder).join(".claude-plugin/plugin.json");
+    let content = fs::read_to_string(manifest(".claude/skills/bundle")).unwrap();
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&content).unwrap(),
+        serde_json::json!({ "name": "bundle", "skills": ["./planning", "./writing"] })
+    );
+    assert!(!manifest(".claude/skills/single").exists());
+    assert!(!manifest(".cursor/skills/bundle").exists());
+}
+
+#[test]
+#[cfg(unix)]
+#[serial]
+fn a_failed_install_leaves_the_installed_copy_unchanged() {
+    let dir = TempDir::new().unwrap();
+    let source = dir.path().join(".claude/skills/demo");
+    write_skill(&source, "demo");
+    std::os::unix::fs::symlink("missing", source.join("unreadable")).unwrap();
+    let installed = dir.path().join(".cursor/skills/demo");
+    fs::create_dir_all(&installed).unwrap();
+    fs::write(installed.join("SKILL.md"), "old").unwrap();
+
+    let original_dir = std::env::current_dir().unwrap();
+    std::env::set_current_dir(dir.path()).unwrap();
+    let copy = || {
+        crate::installer::copy_installed_skill(
+            "demo",
+            "claude-code",
+            &["cursor".to_string()],
+            Scope::Project,
+        )
+        .unwrap()
+        .remove(0)
+    };
+    let failed = copy();
+    let after_failure = fs::read_to_string(installed.join("SKILL.md")).unwrap();
+    fs::remove_file(source.join("unreadable")).unwrap();
+    let retried = copy();
+    std::env::set_current_dir(original_dir).unwrap();
+
+    assert!(!failed.success);
+    assert_eq!(after_failure, "old");
+    assert!(retried.success);
+    assert_ne!(
+        fs::read_to_string(installed.join("SKILL.md")).unwrap(),
+        "old"
+    );
+    let folders = fs::read_dir(dir.path().join(".cursor/skills")).unwrap();
+    assert_eq!(folders.count(), 1);
+}

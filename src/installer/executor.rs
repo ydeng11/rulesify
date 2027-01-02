@@ -1,6 +1,6 @@
 use crate::fetcher::ArchiveCache;
-use crate::installer::tool_paths::get_skill_folder;
-use crate::models::{Scope, Skill};
+use crate::installer::tool_paths::{get_skill_folder, has_gsd, skills_base_path};
+use crate::models::{InstallAction, Registry, Scope, Skill};
 use crate::registry::github::GitHubClient;
 use crate::registry::parser::SkillParser;
 use crate::utils::{Result, RulesifyError};
@@ -272,6 +272,8 @@ pub async fn install_mega_skill<T: AsRef<str>>(
     Ok(results)
 }
 
+/// Builds the new copy next to the installed one and swaps them at the end, so a
+/// failed install leaves the installed copy as it was.
 fn install_for_tool(
     extracted_folder: &Path,
     entries: &[std::fs::DirEntry],
@@ -279,62 +281,109 @@ fn install_for_tool(
     tool: &str,
     warning: Option<String>,
 ) -> InstallResult {
-    if skill_folder.exists() {
-        if let Err(e) = std::fs::remove_dir_all(skill_folder) {
-            return InstallResult {
-                tool: tool.to_string(),
-                files_created: 0,
-                success: false,
-                error: Some(format!("Failed to clear existing folder: {}", e)),
-                warning,
-            };
-        }
-    }
-
-    if let Err(e) = std::fs::create_dir_all(skill_folder) {
-        return InstallResult {
-            tool: tool.to_string(),
-            files_created: 0,
-            success: false,
-            error: Some(format!("Failed to create folder: {}", e)),
-            warning,
-        };
-    }
-
-    let mut files_created = 0;
-    let mut errors = Vec::new();
-
-    for entry in entries {
-        let file_name = entry.file_name().to_string_lossy().to_string();
-        let source_path = extracted_folder.join(&file_name);
-        let target_path = skill_folder.join(&file_name);
-
-        if entry.path().is_dir() {
-            if let Err(e) = copy_dir_all(&source_path, &target_path) {
-                errors.push(format!("{}: {}", file_name, e));
-            } else {
-                files_created += 1;
+    let new_folder = sibling_folder(skill_folder, "new");
+    let (files_created, error) = match copy_entries(extracted_folder, entries, &new_folder)
+        .and_then(|count| {
+            replace_folder(&new_folder, skill_folder)
+                .map_err(|e| format!("Failed to replace the installed copy: {}", e))?;
+            if tool == "claude-code" {
+                add_claude_manifest(skill_folder)
+                    .map_err(|e| format!("Claude Code manifest: {}", e))?;
             }
-        } else {
-            if let Err(e) = std::fs::copy(&source_path, &target_path) {
-                errors.push(format!("{}: {}", file_name, e));
-            } else {
-                files_created += 1;
-            }
+            Ok(count)
+        }) {
+        Ok(count) => (count, None),
+        Err(e) => {
+            let _ = std::fs::remove_dir_all(&new_folder);
+            (0, Some(e))
         }
-    }
+    };
 
     InstallResult {
         tool: tool.to_string(),
         files_created,
-        success: errors.is_empty(),
-        error: if errors.is_empty() {
-            None
-        } else {
-            Some(errors.join("; "))
-        },
+        success: error.is_none(),
+        error,
         warning,
     }
+}
+
+fn sibling_folder(folder: &Path, suffix: &str) -> PathBuf {
+    let name = folder.file_name().unwrap_or_default().to_string_lossy();
+    folder.with_file_name(format!(".{}.{}", name, suffix))
+}
+
+fn copy_entries(
+    source: &Path,
+    entries: &[std::fs::DirEntry],
+    target: &Path,
+) -> std::result::Result<usize, String> {
+    if target.exists() {
+        std::fs::remove_dir_all(target)
+            .map_err(|e| format!("Failed to clear an unfinished install: {}", e))?;
+    }
+    std::fs::create_dir_all(target).map_err(|e| format!("Failed to create folder: {}", e))?;
+
+    let mut errors = Vec::new();
+    for entry in entries {
+        let source_path = source.join(entry.file_name());
+        let target_path = target.join(entry.file_name());
+        let result = if source_path.is_dir() {
+            copy_dir_all(&source_path, &target_path)
+        } else {
+            std::fs::copy(&source_path, &target_path).map(|_| ())
+        };
+        if let Err(e) = result {
+            errors.push(format!("{}: {}", entry.file_name().to_string_lossy(), e));
+        }
+    }
+    if errors.is_empty() {
+        Ok(entries.len())
+    } else {
+        Err(errors.join("; "))
+    }
+}
+
+fn replace_folder(new_folder: &Path, folder: &Path) -> std::io::Result<()> {
+    if !folder.exists() {
+        return std::fs::rename(new_folder, folder);
+    }
+    let old_folder = sibling_folder(folder, "old");
+    if old_folder.exists() {
+        std::fs::remove_dir_all(&old_folder)?;
+    }
+    std::fs::rename(folder, &old_folder)?;
+    if let Err(e) = std::fs::rename(new_folder, folder) {
+        std::fs::rename(&old_folder, folder)?;
+        return Err(e);
+    }
+    std::fs::remove_dir_all(&old_folder)
+}
+
+/// Claude Code does not look for skills inside a bundle's folder, unless a plugin
+/// manifest there names each one. It ignores `"skills": "./"`, though its docs allow
+/// it. Returns whether a manifest was added.
+pub fn add_claude_manifest(skill_folder: &Path) -> std::io::Result<bool> {
+    let manifest = skill_folder.join(".claude-plugin/plugin.json");
+    if !skill_folder.is_dir() || skill_folder.join("SKILL.md").exists() || manifest.exists() {
+        return Ok(false);
+    }
+
+    let mut skills: Vec<String> = std::fs::read_dir(skill_folder)?
+        .flatten()
+        .filter(|entry| entry.path().join("SKILL.md").exists())
+        .map(|entry| format!("./{}", entry.file_name().to_string_lossy()))
+        .collect();
+    if skills.is_empty() {
+        return Ok(false);
+    }
+    skills.sort();
+
+    let name = skill_folder.file_name().unwrap_or_default();
+    let content = serde_json::json!({ "name": name.to_string_lossy(), "skills": skills });
+    std::fs::create_dir_all(skill_folder.join(".claude-plugin"))?;
+    std::fs::write(manifest, format!("{:#}\n", content))?;
+    Ok(true)
 }
 
 fn copy_dir_all(src: &PathBuf, dst: &PathBuf) -> std::io::Result<()> {
@@ -342,11 +391,10 @@ fn copy_dir_all(src: &PathBuf, dst: &PathBuf) -> std::io::Result<()> {
 
     for entry in std::fs::read_dir(src)? {
         let entry = entry?;
-        let ty = entry.file_type()?;
         let src_path = entry.path();
         let dst_path = dst.join(entry.file_name());
 
-        if ty.is_dir() {
+        if src_path.is_dir() {
             copy_dir_all(&src_path, &dst_path)?;
         } else {
             std::fs::copy(&src_path, &dst_path)?;
@@ -356,137 +404,178 @@ fn copy_dir_all(src: &PathBuf, dst: &PathBuf) -> std::io::Result<()> {
     Ok(())
 }
 
-pub fn execute_npx_install<T: AsRef<str>>(
-    package: &str,
-    args: &[String],
-    _uninstall_flag: Option<&str>,
-    tools: &[T],
-    scope: Scope,
-) -> Result<Vec<InstallResult>> {
-    let mut results = Vec::new();
-
-    for tool in tools {
-        let tool_flag = match tool.as_ref() {
-            "claude-code" => "--claude",
-            "opencode" => "--opencode",
-            "cursor" => "--cursor",
-            "codex" => "--codex",
-            "pi" => "--pi",
-            _ => "",
-        };
-
-        let scope_flag = match scope {
-            Scope::Global => "--global",
-            Scope::Project => "--local",
-        };
-
-        let mut full_args = vec![package];
-        full_args.extend(args.iter().map(|s| s.as_str()));
-        if !tool_flag.is_empty() {
-            full_args.push(tool_flag);
-        }
-        full_args.push(scope_flag);
-
-        let output = Command::new("npx").args(&full_args).output();
-
-        match output {
-            Ok(o) if o.status.success() => {
-                results.push(InstallResult {
-                    tool: tool.as_ref().to_string(),
-                    files_created: 0,
-                    success: true,
-                    error: None,
-                    warning: None,
-                });
-            }
-            Ok(o) => {
-                let stderr = String::from_utf8_lossy(&o.stderr).to_string();
-                results.push(InstallResult {
-                    tool: tool.as_ref().to_string(),
-                    files_created: 0,
-                    success: false,
-                    error: Some(stderr),
-                    warning: None,
-                });
-            }
-            Err(e) => {
-                results.push(InstallResult {
-                    tool: tool.as_ref().to_string(),
-                    files_created: 0,
-                    success: false,
-                    error: Some(format!("Failed to run npx: {}", e)),
-                    warning: None,
-                });
-            }
-        }
-    }
-
-    Ok(results)
-}
-
-pub fn execute_npx_uninstall(
+/// Installers that take a folder have `{skills_dir}` in their arguments. The others
+/// get tool and scope flags.
+///
+/// Returns None for tools the npx installers do not support. They can ignore an
+/// unknown tool flag and act on Claude Code instead.
+pub fn npx_args(
     package: &str,
     args: &[String],
     uninstall_flag: Option<&str>,
+    tool: &str,
+    scope: Scope,
+) -> Option<Vec<String>> {
+    let mut full_args = vec![package.to_string()];
+    if args.iter().any(|arg| arg == "{skills_dir}") {
+        let skills_dir = skills_base_path(tool, scope).display().to_string();
+        full_args.extend(args.iter().map(|arg| match arg.as_str() {
+            "{skills_dir}" => skills_dir.clone(),
+            _ => arg.clone(),
+        }));
+        return Some(full_args);
+    }
+
+    let tool_flag = match tool {
+        "claude-code" => "--claude",
+        "opencode" => "--opencode",
+        "cursor" => "--cursor",
+        "codex" => "--codex",
+        "pi" => "--pi",
+        _ => return None,
+    };
+    let scope_flag = match scope {
+        Scope::Global => "--global",
+        Scope::Project => "--local",
+    };
+
+    full_args.extend(args.iter().cloned());
+    full_args.extend(uninstall_flag.map(str::to_string));
+    full_args.push(tool_flag.to_string());
+    full_args.push(scope_flag.to_string());
+    Some(full_args)
+}
+
+/// Returns the npx arguments that remove each copy of gsd installed for a tool.
+/// The current uninstaller leaves most files of the older package behind, so
+/// that copy is removed by the package that installed it.
+pub fn npx_uninstall_commands(
+    package: &str,
+    args: &[String],
+    uninstall_flag: &str,
+    tool: &str,
+    scope: Scope,
+) -> Vec<Vec<String>> {
+    [
+        ("get-shit-done", "get-shit-done-cc@latest"),
+        ("gsd-core", package),
+    ]
+    .into_iter()
+    .filter(|(folder, _)| has_gsd(tool, scope, folder))
+    .filter_map(|(_, package)| npx_args(package, args, Some(uninstall_flag), tool, scope))
+    .collect()
+}
+
+fn run_npx(args: &[String]) -> std::result::Result<(), String> {
+    match Command::new("npx").args(args).output() {
+        Ok(o) if o.status.success() => Ok(()),
+        Ok(o) => Err(String::from_utf8_lossy(&o.stderr).to_string()),
+        Err(e) => Err(format!("Failed to run npx: {}", e)),
+    }
+}
+
+pub fn execute_npx_install<T: AsRef<str>>(
+    package: &str,
+    args: &[String],
+    tools: &[T],
+    scope: Scope,
+) -> Vec<InstallResult> {
+    tools
+        .iter()
+        .map(|tool| {
+            let tool = tool.as_ref();
+            let error = npx_args(package, args, None, tool, scope)
+                .ok_or_else(|| format!("{} does not support {}", package, tool))
+                .and_then(|args| run_npx(&args))
+                .err();
+            InstallResult {
+                tool: tool.to_string(),
+                files_created: 0,
+                success: error.is_none(),
+                error,
+                warning: None,
+            }
+        })
+        .collect()
+}
+
+/// Copies a skill's folder from a tool that has it to other tools.
+pub fn copy_installed_skill(
+    skill_id: &str,
+    from: &str,
+    tools: &[String],
+    scope: Scope,
+) -> Result<Vec<InstallResult>> {
+    let source = get_skill_folder(from, scope, skill_id);
+    let entries = std::fs::read_dir(&source)?.collect::<std::io::Result<Vec<_>>>()?;
+    Ok(tools
+        .iter()
+        .map(|tool| {
+            let skill_folder = get_skill_folder(tool, scope, skill_id);
+            install_for_tool(&source, &entries, &skill_folder, tool, None)
+        })
+        .collect())
+}
+
+/// Installs a skill with the method its registry entry names.
+pub async fn install_registry_skill(
+    skill: &Skill,
+    skill_id: &str,
+    tools: &[String],
+    scope: Scope,
+    client: &GitHubClient,
+    cache: &ArchiveCache,
+) -> Result<Vec<InstallResult>> {
+    match &skill.install_action {
+        Some(InstallAction::Npx { package, args, .. }) => {
+            Ok(execute_npx_install(package, args, tools, scope))
+        }
+        Some(InstallAction::MegaSkillCopy {
+            source_folder,
+            dest_name,
+        }) => {
+            install_mega_skill(skill, source_folder, dest_name, tools, scope, client, cache).await
+        }
+        _ => install_skill(skill, skill_id, tools, scope, client, cache).await,
+    }
+}
+
+/// Removes a skill the way it was installed: gsd through its own uninstaller, all
+/// others by deleting the skill folder.
+pub fn uninstall_registry_skill(
+    registry: &Registry,
+    skill_id: &str,
     tools: &[String],
     scope: Scope,
 ) -> Vec<UninstallResult> {
-    let uninstall_flag = uninstall_flag.unwrap_or("--uninstall");
+    let action = registry
+        .get_skill(skill_id)
+        .filter(|_| skill_id == "gsd")
+        .and_then(|skill| skill.install_action.as_ref());
+    let Some(InstallAction::Npx {
+        package,
+        args,
+        uninstall_flag,
+    }) = action
+    else {
+        return uninstall_skill(skill_id, tools, scope);
+    };
+    let uninstall_flag = uninstall_flag.as_deref().unwrap_or("--uninstall");
 
-    let mut results = Vec::new();
-
-    for tool in tools {
-        let tool_flag = match tool.as_str() {
-            "claude-code" => "--claude",
-            "opencode" => "--opencode",
-            "cursor" => "--cursor",
-            "codex" => "--codex",
-            "pi" => "--pi",
-            _ => "",
-        };
-
-        let scope_flag = match scope {
-            Scope::Global => "--global",
-            Scope::Project => "--local",
-        };
-
-        let mut full_args = vec![package];
-        full_args.extend(args.iter().map(|s| s.as_str()));
-        full_args.push(uninstall_flag);
-        if !tool_flag.is_empty() {
-            full_args.push(tool_flag);
-        }
-        full_args.push(scope_flag);
-
-        let output = Command::new("npx").args(&full_args).output();
-
-        match output {
-            Ok(o) if o.status.success() => {
-                results.push(UninstallResult {
-                    tool: tool.clone(),
-                    folder_deleted: true,
-                    error: None,
-                });
+    tools
+        .iter()
+        .map(|tool| {
+            let error = npx_uninstall_commands(package, args, uninstall_flag, tool, scope)
+                .iter()
+                .try_for_each(|command| run_npx(command))
+                .err();
+            UninstallResult {
+                tool: tool.clone(),
+                folder_deleted: error.is_none(),
+                error,
             }
-            Ok(o) => {
-                let stderr = String::from_utf8_lossy(&o.stderr).to_string();
-                results.push(UninstallResult {
-                    tool: tool.clone(),
-                    folder_deleted: false,
-                    error: Some(stderr),
-                });
-            }
-            Err(e) => {
-                results.push(UninstallResult {
-                    tool: tool.clone(),
-                    folder_deleted: false,
-                    error: Some(format!("Failed to run npx: {}", e)),
-                });
-            }
-        }
-    }
-
-    results
+        })
+        .collect()
 }
 
 pub fn uninstall_skill(skill_name: &str, tools: &[String], scope: Scope) -> Vec<UninstallResult> {

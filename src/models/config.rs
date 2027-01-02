@@ -19,8 +19,8 @@ pub struct InstalledSkill {
     #[serde(default)]
     pub scope: Scope,
     /// Tools for which this skill is "covered" without a physical install.
-    /// E.g., when Pi is configured alongside other agents, Pi is marked
-    /// as covered because it reads skills from other agent directories.
+    /// Pi is marked as covered when Codex is selected, because it reads the
+    /// folder Codex skills are installed to.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub covered_tools: Vec<String>,
 }
