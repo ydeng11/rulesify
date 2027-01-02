@@ -163,7 +163,12 @@ fn search_skills(query: Option<String>, verbose: bool) -> Result<()> {
     Ok(())
 }
 
-async fn add_skill(id: String, global: bool, agent_mode: bool, _verbose: bool) -> Result<()> {
+pub(super) async fn add_skill(
+    id: String,
+    global: bool,
+    agent_mode: bool,
+    _verbose: bool,
+) -> Result<()> {
     let scope = if global {
         Scope::Global
     } else {
@@ -373,7 +378,12 @@ fn output_install_instructions(skill: &crate::models::Skill, tools: &[String], s
     }
 }
 
-fn remove_skill(id: String, global: bool, agent_mode: bool, _verbose: bool) -> Result<()> {
+pub(super) fn remove_skill(
+    id: String,
+    global: bool,
+    agent_mode: bool,
+    _verbose: bool,
+) -> Result<()> {
     let scope = if global {
         Scope::Global
     } else {
@@ -677,7 +687,7 @@ fn needs_registry_update(force: bool, local_updated: &str, remote_updated: &str)
     remote_updated > local_updated
 }
 
-fn load_project_config(path: &Path) -> Result<Option<ProjectConfig>> {
+pub(super) fn load_project_config(path: &Path) -> Result<Option<ProjectConfig>> {
     ProjectConfig::reconcile_and_load(path)
 }
 

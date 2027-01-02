@@ -240,6 +240,11 @@ rulesify skill remove test-driven-development
 # Remove skill from global
 rulesify skill remove test-driven-development --global
 
+# Install or remove a whole workflow (groups with a `workflow` id in curation.toml)
+rulesify workflow list
+rulesify workflow add matt-pocock
+rulesify workflow remove matt-pocock
+
 # Update registry cache and installed skills
 rulesify skill update
 ```

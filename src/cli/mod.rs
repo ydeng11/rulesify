@@ -1,5 +1,6 @@
 pub mod init;
 pub mod skill;
+pub mod workflow;
 
 #[cfg(test)]
 mod cli_tests;
@@ -24,6 +25,36 @@ pub enum Commands {
     Skill {
         #[command(subcommand)]
         command: SkillCommands,
+    },
+
+    /// Install or remove a whole workflow (a set of skills)
+    Workflow {
+        #[command(subcommand)]
+        command: WorkflowCommands,
+    },
+}
+
+#[derive(Subcommand)]
+pub enum WorkflowCommands {
+    /// List available workflows
+    List,
+
+    /// Install every skill in a workflow
+    Add {
+        /// Workflow ID to install
+        id: String,
+        /// Install to global skill directory instead of project
+        #[arg(long)]
+        global: bool,
+    },
+
+    /// Remove every installed skill in a workflow
+    Remove {
+        /// Workflow ID to remove
+        id: String,
+        /// Remove from global skill directory instead of project
+        #[arg(long)]
+        global: bool,
     },
 }
 
@@ -77,6 +108,7 @@ pub async fn run(cli: Cli) -> crate::utils::Result<()> {
     match cli.command {
         None => init::run(cli.verbose).await?,
         Some(Commands::Skill { command }) => skill::run(command, cli.verbose).await?,
+        Some(Commands::Workflow { command }) => workflow::run(command, cli.verbose).await?,
     }
     Ok(())
 }

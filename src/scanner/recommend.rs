@@ -7,22 +7,14 @@ const SKIPPED_DIRS: &[&str] = &["node_modules", "target", ".git", "dist", "build
 
 pub fn recommend(path: &Path, curation: &Curation, tools: &[String]) -> BTreeMap<String, String> {
     let project = Project::scan(path, tools);
-    let mut reasons: BTreeMap<String, String> = curation
-        .default
+    curation
+        .detect
         .iter()
-        .map(|id| (id.clone(), "default workflow".to_string()))
-        .collect();
-
-    for (id, rules) in &curation.detect {
-        if reasons.contains_key(id) {
-            continue;
-        }
-        if let Some(reason) = rules.iter().find_map(|rule| project.matches(rule)) {
-            reasons.insert(id.clone(), reason);
-        }
-    }
-
-    reasons
+        .filter_map(|(id, rules)| {
+            let reason = rules.iter().find_map(|rule| project.matches(rule))?;
+            Some((id.clone(), reason))
+        })
+        .collect()
 }
 
 struct Project<'a> {

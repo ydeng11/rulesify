@@ -165,4 +165,18 @@ scope = "project"
             .covered_tools
             .is_empty());
     }
+
+    #[test]
+    fn removing_the_last_skill_keeps_the_selected_tools() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join(".rulesify.toml");
+        let mut config = ProjectConfig::new();
+        config.tools = vec!["codex".to_string()];
+        std::fs::write(&path, toml::to_string_pretty(&config).unwrap()).unwrap();
+
+        let loaded = ProjectConfig::reconcile_and_load(&path).unwrap().unwrap();
+
+        assert_eq!(loaded.tools, vec!["codex"]);
+        assert!(path.exists());
+    }
 }

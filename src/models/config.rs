@@ -94,7 +94,7 @@ impl ProjectConfig {
 
         reconcile_project_config(&mut config);
 
-        if config.installed_skills.is_empty() {
+        if config.installed_skills.is_empty() && config.tools.is_empty() {
             if let Err(e) = std::fs::remove_file(path) {
                 log::error!("Failed to remove empty config file: {}", e);
             }

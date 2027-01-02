@@ -1,43 +1,13 @@
 # Hand-maintained. The weekly registry update reads this file and never writes it.
 #
-# default: preselected on a project's first `rulesify` run.
 # exclude: never listed, even when a source repo still ships it.
 # groups: the tabs in the skill selector, in order. Skills in no group are unreviewed and hidden.
-# detect: preselects a skill when the project matches any rule:
+#   workflow: the id that `rulesify workflow add|remove` uses for the whole group.
+# detect: preselects a skill on a project's first `rulesify` run when the project matches any rule:
 #   dep:<name>   package.json dependency or devDependency
 #   file:<path>  path exists, relative to the project root
 #   ext:<ext>    a file with this extension exists
 #   tool:<name>  the AI tool is selected
-
-default = [
-    "setup-matt-pocock-skills",
-    "ask-matt",
-    "grill-me",
-    "grilling",
-    "grill-with-docs",
-    "to-spec",
-    "to-tickets",
-    "implement-spec",
-    "implement",
-    "tdd",
-    "diagnosing-bugs",
-    "code-review",
-    "pr",
-    "triage",
-    "wayfinder",
-    "prototype",
-    "research",
-    "domain-modeling",
-    "codebase-design",
-    "improve-codebase-architecture",
-    "retro",
-    "wizard",
-    "handoff",
-    "teach",
-    "to-questionnaire",
-    "wait-what",
-    "writing-for-agents",
-]
 
 exclude = [
     "academy-guide",
@@ -97,6 +67,7 @@ exclude = [
 
 [[groups]]
 name = "Matt Pocock workflow"
+workflow = "matt-pocock"
 skills = [
     "setup-matt-pocock-skills",
     "ask-matt",

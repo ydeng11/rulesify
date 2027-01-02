@@ -237,9 +237,8 @@ mod tests {
         assert!(grouped_and_excluded.is_empty(), "{grouped_and_excluded:?}");
 
         let recommended_but_hidden: Vec<_> = curation
-            .default
-            .iter()
-            .chain(curation.detect.keys())
+            .detect
+            .keys()
             .filter(|id| !group_of.contains_key(*id))
             .collect();
         assert!(

@@ -2,6 +2,7 @@
 mod tests {
     use crate::models::{InstallAction, Skill};
     use crate::tui::skill_selector::{SkillSelector, SkillSelectorState};
+    use crossterm::event::KeyCode;
     use std::collections::HashSet;
 
     fn make_skill(id: &str, name: &str) -> Skill {
@@ -569,11 +570,10 @@ mod tests {
     fn curation_groups_tabs_and_preselects_recommendations_on_first_run() {
         let curation: crate::models::Curation = toml::from_str(
             r#"
-default = ["tdd"]
 exclude = []
 [[groups]]
 name = "Workflow"
-skills = ["tdd"]
+skills = ["tdd", "grilling"]
 [[groups]]
 name = "Empty"
 skills = ["not-listed"]
@@ -592,19 +592,19 @@ skills = ["improve-react", "linear"]
                 make_skill("improve-react", "improve-react"),
             ),
             ("tdd".to_string(), make_skill("tdd", "tdd")),
+            ("grilling".to_string(), make_skill("grilling", "grilling")),
         ];
         let reasons: std::collections::HashMap<String, String> = [
-            ("tdd".to_string(), "default workflow".to_string()),
             (
                 "improve-react".to_string(),
                 "react in package.json".to_string(),
             ),
-            ("not-listed".to_string(), "default workflow".to_string()),
+            ("not-listed".to_string(), "uses codex".to_string()),
         ]
         .into_iter()
         .collect();
 
-        let first = SkillSelectorState::new(skills.clone(), HashSet::new(), HashSet::new())
+        let mut first = SkillSelectorState::new(skills.clone(), HashSet::new(), HashSet::new())
             .with_curation(&curation, reasons.clone(), true);
 
         assert_eq!(first.groups, vec!["All", "Workflow", "Coding tools"]);
@@ -613,10 +613,24 @@ skills = ["improve-react", "linear"]
             .iter()
             .map(|(id, _)| id.as_str())
             .collect();
-        assert_eq!(order, vec!["improve-react", "tdd", "linear"]);
-        let mut selected: Vec<_> = first.selected_skill_ids.iter().cloned().collect();
-        selected.sort();
-        assert_eq!(selected, vec!["improve-react", "tdd"]);
+        assert_eq!(order, vec!["improve-react", "linear", "grilling", "tdd"]);
+        let selected = |state: &SkillSelectorState| {
+            let mut ids: Vec<_> = state.selected_skill_ids.iter().cloned().collect();
+            ids.sort();
+            ids
+        };
+        assert_eq!(selected(&first), vec!["improve-react"]);
+
+        first.handle_key(KeyCode::Char('a'));
+        assert_eq!(selected(&first), vec!["improve-react"]);
+
+        first.handle_key(KeyCode::Right);
+        first.handle_key(KeyCode::Char(' '));
+        first.handle_key(KeyCode::Char('a'));
+        assert_eq!(selected(&first), vec!["grilling", "improve-react", "tdd"]);
+
+        first.handle_key(KeyCode::Char('a'));
+        assert_eq!(selected(&first), vec!["improve-react"]);
 
         let later = SkillSelectorState::new(skills, HashSet::new(), HashSet::new())
             .with_curation(&curation, reasons, false);

@@ -134,6 +134,9 @@ rulesify skill add test-driven-development
 | `rulesify skill add <skill-id>` | Download and install a skill (project level) |
 | `rulesify skill add <skill-id> --global` | Install a skill globally |
 | `rulesify skill remove <skill-id>` | Remove a skill (prompts for confirmation) |
+| `rulesify workflow list` | List workflows and how many of their skills are installed |
+| `rulesify workflow add <workflow-id>` | Install a whole workflow, such as `matt-pocock` (add `--global` for all projects) |
+| `rulesify workflow remove <workflow-id>` | Remove a whole workflow (add `--global` for the global level) |
 | `rulesify skill update` | Update installed skills to latest versions |
 
 ### Global Options
@@ -177,6 +180,17 @@ rulesify skill remove test-driven-development
 # Update installed skills
 rulesify skill update
 ```
+
+### Install a Workflow
+
+A workflow is a set of skills that work together. Workflows are optional: run `rulesify` once to select your AI tools, then add or remove one as a unit.
+
+```bash
+rulesify workflow add matt-pocock
+rulesify workflow remove matt-pocock
+```
+
+In the interactive selector, open the workflow's tab and press `a` to select or deselect all of it, then Enter to apply. Removing a workflow leaves your other skills in place.
 
 ### Filter by Domain
 

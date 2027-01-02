@@ -688,7 +688,7 @@ mod tests {
     #[test]
     fn skills_deleted_from_a_fetched_source_are_dropped() {
         let curation: Curation =
-            toml::from_str("default = []\nexclude = [\"retired-manual\"]\ngroups = []").unwrap();
+            toml::from_str("exclude = [\"retired-manual\"]\ngroups = []").unwrap();
         let deleted = make_meta();
         let mut manual = make_meta();
         manual.source_url = "https://github.com/someone/else/tree/main/skills/x".to_string();

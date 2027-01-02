@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Workflow Commands**: `rulesify workflow add matt-pocock` installs the whole workflow and `rulesify workflow remove matt-pocock` removes it, with `--global` for the global level. `rulesify workflow list` shows what is available and installed
+- **Whole-Group Toggle**: Press `a` in a skill selector group tab to select or deselect every skill listed in it
+
+### Changed
+- **Optional Workflow**: The Matt Pocock workflow is no longer preselected on a project's first run. Skills whose detect rules match the project still are
+
+### Fixed
+- `.rulesify.toml` keeps the selected AI tools after the last skill is removed
+
 ## [0.7.0] - 2026-12-12
 
 ### Added

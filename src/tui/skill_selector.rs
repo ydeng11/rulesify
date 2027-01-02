@@ -356,7 +356,7 @@ impl SkillSelectorState {
         } else if self.skill_search_active {
             "Type to search | Backspace Delete | Enter Done | Esc Cancel Search"
         } else {
-            "↑↓ Nav | Space Select | ←→ Domain | s Sort | t Tags | / Search | Enter Done | Esc Cancel"
+            "↑↓ Nav | Space Select | ←→ Group | a Whole group | s Sort | t Tags | / Search | Enter Done | Esc Cancel"
         };
 
         let help = Paragraph::new(help_text).style(Style::default().fg(Color::Gray));
@@ -448,7 +448,14 @@ impl SkillSelectorState {
             )));
         }
 
-        let title = format!("Skills ({})", self.filtered_skills.len());
+        let mut title = format!("Skills ({})", self.filtered_skills.len());
+        if self.group_index > 0 && !self.filtered_skills.is_empty() {
+            title.push_str(if self.all_listed_selected() {
+                " - a: deselect all"
+            } else {
+                " - a: select all"
+            });
+        }
         let text = Text::from(lines);
         let list = Paragraph::new(text).block(Block::default().title(title).borders(Borders::ALL));
 
@@ -753,7 +760,7 @@ impl SkillSelectorState {
         }
     }
 
-    fn handle_key(&mut self, key: KeyCode) -> bool {
+    pub(crate) fn handle_key(&mut self, key: KeyCode) -> bool {
         if self.show_tag_popup {
             return self.handle_tag_popup_key(key);
         }
@@ -823,6 +830,16 @@ impl SkillSelectorState {
                     self.selected_skill_ids.insert(skill_id.clone());
                 }
             }
+            KeyCode::Char('a') if self.group_index > 0 => {
+                let ids = self.filtered_skills.iter().map(|(id, _)| id);
+                if self.all_listed_selected() {
+                    for id in ids {
+                        self.selected_skill_ids.remove(id);
+                    }
+                } else {
+                    self.selected_skill_ids.extend(ids.cloned());
+                }
+            }
             KeyCode::Char('s') => {
                 self.sort_mode = self.sort_mode.cycle();
                 self.apply_filters();
@@ -846,6 +863,12 @@ impl SkillSelectorState {
             _ => {}
         }
         false
+    }
+
+    fn all_listed_selected(&self) -> bool {
+        self.filtered_skills
+            .iter()
+            .all(|(id, _)| self.selected_skill_ids.contains(id))
     }
 
     fn handle_tag_popup_key(&mut self, key: KeyCode) -> bool {

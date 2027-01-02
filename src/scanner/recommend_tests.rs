@@ -7,7 +7,6 @@ mod tests {
     fn curation() -> Curation {
         toml::from_str(
             r#"
-default = ["grilling"]
 exclude = []
 groups = []
 
@@ -16,14 +15,13 @@ improve-react = ["dep:react"]
 cloudflare-deploy = ["file:wrangler.toml"]
 jupyter-notebook = ["ext:ipynb"]
 git-guardrails-claude-code = ["tool:claude-code"]
-grilling = ["dep:react"]
 "#,
         )
         .unwrap()
     }
 
     #[test]
-    fn recommends_defaults_and_skills_whose_rules_match() {
+    fn recommends_skills_whose_rules_match() {
         let dir = tempfile::tempdir().unwrap();
         fs::write(
             dir.path().join("package.json"),
@@ -35,9 +33,8 @@ grilling = ["dep:react"]
 
         let reasons = recommend(dir.path(), &curation(), &["codex".to_string()]);
 
-        assert_eq!(reasons["grilling"], "default workflow");
         assert_eq!(reasons["improve-react"], "react in package.json");
-        assert_eq!(reasons.len(), 2, "{reasons:?}");
+        assert_eq!(reasons.len(), 1, "{reasons:?}");
     }
 
     #[test]

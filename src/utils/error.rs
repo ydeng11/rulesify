@@ -8,6 +8,9 @@ pub enum RulesifyError {
     #[error("Skill not found: {0}")]
     SkillNotFound(String),
 
+    #[error("Workflow not found: {0}. Run `rulesify workflow list` to see available workflows")]
+    WorkflowNotFound(String),
+
     #[error("No skills match the current filters")]
     NoMatchingSkills,
 
@@ -17,7 +20,7 @@ pub enum RulesifyError {
     #[error("Config file error: {0}")]
     ConfigError(String),
 
-    #[error("Config not found. Run `rulesify init` first")]
+    #[error("Config not found. Run `rulesify` first to select your AI tools")]
     ConfigNotFound,
 
     #[error("IO error: {0}")]
