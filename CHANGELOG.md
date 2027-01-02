@@ -15,7 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Optional Workflow**: The Matt Pocock workflow is no longer preselected on a project's first run. Skills whose detect rules match the project still are
 
 ### Fixed
+- Pressing Esc in the tool picker or skill selector now cancels without changes. It could delete the project's skill folders, including hand-written skills
+- Deselecting an AI tool now removes only the skills rulesify installed for it, instead of its whole project skills folder
 - An interrupted unpack of a downloaded skill no longer makes every later install of it fail or install incomplete files
+- Confirming the skill selector no longer deletes installed skills that have left the registry
+- Deselecting every installed skill in the selector now removes them instead of exiting without changes
 - `.rulesify.toml` keeps the selected AI tools after the last skill is removed
 
 ## [0.7.0] - 2026-12-12

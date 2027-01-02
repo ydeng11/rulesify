@@ -17,7 +17,6 @@ use std::collections::{HashMap, HashSet};
 use std::io;
 
 pub struct SelectionResult {
-    pub selected: Vec<(String, Skill)>,
     pub added: Vec<(String, Skill)>,
     pub removed: Vec<(String, Scope)>,
 }
@@ -38,6 +37,7 @@ pub(crate) struct SkillSelectorState {
     pub reasons: HashMap<String, String>,
     current_skill_index: usize,
     pub selected_skill_ids: HashSet<String>,
+    cancelled: bool,
     skill_search_query: String,
     skill_search_active: bool,
     skill_scroll_offset: usize,
@@ -87,6 +87,7 @@ impl SkillSelectorState {
             reasons: HashMap::new(),
             current_skill_index: 0,
             selected_skill_ids,
+            cancelled: false,
             skill_search_query: String::new(),
             skill_search_active: false,
             skill_scroll_offset: 0,
@@ -857,12 +858,36 @@ impl SkillSelectorState {
             }
             KeyCode::Enter => return true,
             KeyCode::Esc => {
-                self.selected_skill_ids.clear();
+                self.cancelled = true;
                 return true;
             }
             _ => {}
         }
         false
+    }
+
+    /// Compares the selection with what is installed. Installed skills that are not
+    /// listed, such as ones no longer in the registry, are left alone.
+    pub(crate) fn result(&self) -> SelectionResult {
+        let mut added = Vec::new();
+        let mut removed = Vec::new();
+        for (id, skill) in &self.all_skills {
+            let in_project = self.installed_ids.contains(id);
+            let in_global = self.global_ids.contains(id);
+            if self.selected_skill_ids.contains(id) {
+                if !in_project && !in_global {
+                    added.push((id.clone(), skill.clone()));
+                }
+                continue;
+            }
+            if in_project {
+                removed.push((id.clone(), Scope::Project));
+            }
+            if in_global {
+                removed.push((id.clone(), Scope::Global));
+            }
+        }
+        SelectionResult { added, removed }
     }
 
     fn all_listed_selected(&self) -> bool {
@@ -1030,13 +1055,12 @@ impl SkillSelector {
         self
     }
 
-    pub fn run(self) -> io::Result<SelectionResult> {
+    pub fn run(self) -> io::Result<Option<SelectionResult>> {
         if self.skills.is_empty() {
-            return Ok(SelectionResult {
-                selected: vec![],
+            return Ok(Some(SelectionResult {
                 added: vec![],
                 removed: vec![],
-            });
+            }));
         }
 
         let mut state = SkillSelectorState::new(
@@ -1068,45 +1092,10 @@ impl SkillSelector {
         disable_raw_mode()?;
         execute!(terminal.backend_mut(), LeaveAlternateScreen)?;
 
-        let selected: Vec<(String, Skill)> = state
-            .selected_skill_ids
-            .iter()
-            .filter_map(|id| {
-                state
-                    .all_skills
-                    .iter()
-                    .find(|(s_id, _)| s_id == id)
-                    .cloned()
-            })
-            .collect();
+        if state.cancelled {
+            return Ok(None);
+        }
 
-        let selected_ids: HashSet<String> = selected.iter().map(|(id, _)| id.clone()).collect();
-
-        let added: Vec<(String, Skill)> = selected
-            .iter()
-            .filter(|(id, _)| !state.installed_ids.contains(id) && !state.global_ids.contains(id))
-            .cloned()
-            .collect();
-
-        let mut removed: Vec<(String, Scope)> = state
-            .installed_ids
-            .iter()
-            .filter(|id| !selected_ids.contains(*id))
-            .map(|id| (id.clone(), Scope::Project))
-            .collect();
-
-        removed.extend(
-            state
-                .global_ids
-                .iter()
-                .filter(|id| !selected_ids.contains(*id))
-                .map(|id| (id.clone(), Scope::Global)),
-        );
-
-        Ok(SelectionResult {
-            selected,
-            added,
-            removed,
-        })
+        Ok(Some(state.result()))
     }
 }

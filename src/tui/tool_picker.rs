@@ -42,11 +42,11 @@ impl ToolPicker {
         }
     }
 
-    pub fn run() -> io::Result<Vec<String>> {
+    pub fn run() -> io::Result<Option<Vec<String>>> {
         Self::run_with_selected(vec![])
     }
 
-    pub fn run_with_selected(selected_tools: Vec<String>) -> io::Result<Vec<String>> {
+    pub fn run_with_selected(selected_tools: Vec<String>) -> io::Result<Option<Vec<String>>> {
         enable_raw_mode()?;
         let mut stdout = io::stdout();
         execute!(stdout, EnterAlternateScreen)?;
@@ -78,7 +78,7 @@ impl ToolPicker {
                     KeyCode::Esc => {
                         disable_raw_mode()?;
                         execute!(terminal.backend_mut(), LeaveAlternateScreen)?;
-                        return Ok(vec![]);
+                        return Ok(None);
                     }
                     _ => {}
                 }
@@ -88,11 +88,13 @@ impl ToolPicker {
         disable_raw_mode()?;
         execute!(terminal.backend_mut(), LeaveAlternateScreen)?;
 
-        Ok(TOOLS
-            .iter()
-            .zip(picker.selected.iter())
-            .filter_map(|(t, s)| if *s { Some(t.to_string()) } else { None })
-            .collect())
+        Ok(Some(
+            TOOLS
+                .iter()
+                .zip(picker.selected.iter())
+                .filter_map(|(t, s)| if *s { Some(t.to_string()) } else { None })
+                .collect(),
+        ))
     }
 
     fn render(&self, f: &mut ratatui::Frame) {
@@ -109,7 +111,7 @@ impl ToolPicker {
 
         let list = List::new(items).block(
             Block::default()
-                .title("Select AI Tools (↑↓ to move, Space to toggle, Enter to confirm)")
+                .title("Select AI Tools (↑↓ to move, Space to toggle, Enter to confirm, Esc to cancel)")
                 .borders(Borders::ALL),
         );
 

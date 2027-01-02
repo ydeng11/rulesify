@@ -1,5 +1,4 @@
 use crate::fetcher::ArchiveCache;
-use crate::installer::tool_paths::get_skills_parent_dir;
 use crate::installer::{
     execute_npx_install, install_mega_skill, install_skill, print_install_summary,
     print_uninstall_summary, resolve_pi_coverage, uninstall_skill,
@@ -7,7 +6,7 @@ use crate::installer::{
 use crate::models::{GlobalConfig, InstallAction, ProjectConfig, Registry, Scope};
 use crate::registry::{load_builtin, load_curation, GitHubClient};
 use crate::scanner::{recommend, scan_project};
-use crate::tui::{SelectionResult, SkillSelector, ToolPicker};
+use crate::tui::{SkillSelector, ToolPicker};
 use crate::utils::{check_all_dependencies, Result};
 use std::collections::HashSet;
 use std::path::Path;
@@ -43,7 +42,10 @@ pub async fn run(verbose: bool) -> Result<()> {
     }
 
     println!("Select AI tools you use:");
-    let tools = ToolPicker::run_with_selected(existing_tools.clone())?;
+    let Some(tools) = ToolPicker::run_with_selected(existing_tools.clone())? else {
+        println!("Cancelled. No changes made.");
+        return Ok(());
+    };
 
     let deselected_tools: Vec<_> = existing_tools
         .iter()
@@ -51,20 +53,12 @@ pub async fn run(verbose: bool) -> Result<()> {
         .cloned()
         .collect();
 
-    if !deselected_tools.is_empty() {
-        println!("\nCleaning up skills for deselected tools...");
-        for tool in &deselected_tools {
-            let skills_dir = get_skills_parent_dir(tool);
-            if skills_dir.exists() {
-                match std::fs::remove_dir_all(&skills_dir) {
-                    Ok(_) => println!("  ✓ Removed {}/", skills_dir.display()),
-                    Err(e) => println!("  ✗ Failed to remove {}/: {}", skills_dir.display(), e),
-                }
-            }
-        }
-    }
-
     if tools.is_empty() {
+        if let Some(mut config) = existing_config {
+            remove_tool_skills(&config, &deselected_tools);
+            config.tools.clear();
+            std::fs::write(config_path, toml::to_string_pretty(&config)?)?;
+        }
         println!("No tools selected. Exiting.");
         return Ok(());
     }
@@ -121,20 +115,20 @@ pub async fn run(verbose: bool) -> Result<()> {
     let first_run = existing_config.is_none();
 
     println!("\nSelect skills ([g] = global, [i] = installed, [x] = newly selected):");
-    let result: SelectionResult =
+    let Some(result) =
         SkillSelector::new(skills_to_show, project_installed_ids, global_installed_ids)
             .with_curation(curation, reasons, first_run)
-            .run()?;
-
-    if result.selected.is_empty() {
-        println!("No skills selected. Exiting.");
+            .run()?
+    else {
+        println!("Cancelled. No changes made.");
         return Ok(());
-    }
+    };
 
     let client = GitHubClient::new();
     let cache = ArchiveCache::new();
     let mut config = existing_config.unwrap_or_default();
     config.tools = tools.clone();
+    remove_tool_skills(&config, &deselected_tools);
 
     if !result.removed.is_empty() {
         println!("\nRemoving {} skills...", result.removed.len());
@@ -287,6 +281,17 @@ pub async fn run(verbose: bool) -> Result<()> {
     Ok(())
 }
 
+fn remove_tool_skills(config: &ProjectConfig, tools: &[String]) {
+    if tools.is_empty() || config.installed_skills.is_empty() {
+        return;
+    }
+    println!("\nCleaning up skills for deselected tools...");
+    for id in config.installed_skills.keys() {
+        let results = uninstall_skill(id, tools, Scope::Project);
+        print_uninstall_summary(&results, id);
+    }
+}
+
 fn scan_disk_skills(tools: &[String], registry: &Registry) -> Vec<(String, Scope)> {
     use crate::utils::skill_exists_on_disk;
 
@@ -319,4 +324,34 @@ async fn load_registry() -> Result<Registry> {
     // without requiring a remote fetch that overrides them.
     // Run `rulesify skill update` to explicitly sync the latest remote.
     load_builtin()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serial_test::serial;
+
+    #[test]
+    #[serial]
+    fn deselecting_a_tool_removes_only_skills_rulesify_installed() {
+        let dir = tempfile::tempdir().unwrap();
+        for folder in [
+            ".claude/skills/linear",
+            ".claude/skills/my-own",
+            ".agents/skills/linear",
+        ] {
+            std::fs::create_dir_all(dir.path().join(folder)).unwrap();
+        }
+        let mut config = ProjectConfig::new();
+        config.add_skill("linear", "source", "sha", Scope::Project, vec![]);
+
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(dir.path()).unwrap();
+        remove_tool_skills(&config, &["claude-code".to_string()]);
+        std::env::set_current_dir(original_dir).unwrap();
+
+        assert!(!dir.path().join(".claude/skills/linear").exists());
+        assert!(dir.path().join(".claude/skills/my-own").exists());
+        assert!(dir.path().join(".agents/skills/linear").exists());
+    }
 }

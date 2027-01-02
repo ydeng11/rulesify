@@ -327,9 +327,8 @@ mod tests {
 
         let selector = SkillSelector::new(skills, installed_ids, global_ids);
 
-        let result = selector.run().unwrap();
+        let result = selector.run().unwrap().unwrap();
 
-        assert!(result.selected.is_empty());
         assert!(result.added.is_empty());
         assert!(result.removed.is_empty());
     }
@@ -635,5 +634,38 @@ skills = ["improve-react", "linear"]
         let later = SkillSelectorState::new(skills, HashSet::new(), HashSet::new())
             .with_curation(&curation, reasons, false);
         assert!(later.selected_skill_ids.is_empty());
+    }
+
+    #[test]
+    fn only_listed_skills_are_removed() {
+        use crate::models::Scope;
+        let ids = |ids: &[&str]| -> HashSet<String> { ids.iter().map(|i| i.to_string()).collect() };
+        let skills = ["kept", "dropped", "both", "new"]
+            .map(|id| (id.to_string(), make_skill(id, id)))
+            .to_vec();
+        let mut state = SkillSelectorState::new(
+            skills,
+            ids(&["kept", "dropped", "both", "unlisted"]),
+            ids(&["both", "unlisted-global"]),
+        );
+        state.selected_skill_ids = ids(&["kept", "new"]);
+
+        let result = state.result();
+
+        let added: Vec<_> = result.added.iter().map(|(id, _)| id.as_str()).collect();
+        assert_eq!(added, ["new"]);
+        let removed: Vec<_> = result
+            .removed
+            .iter()
+            .map(|(id, scope)| (id.as_str(), *scope))
+            .collect();
+        assert_eq!(
+            removed,
+            [
+                ("dropped", Scope::Project),
+                ("both", Scope::Project),
+                ("both", Scope::Global),
+            ]
+        );
     }
 }

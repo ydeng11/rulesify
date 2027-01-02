@@ -41,8 +41,3 @@ pub fn get_skill_path(tool: &str, scope: Scope, skill_name: &str) -> PathBuf {
 pub fn get_skill_folder(tool: &str, scope: Scope, skill_name: &str) -> PathBuf {
     skills_base_path(tool, scope).join(skill_name)
 }
-
-/// Returns the directory containing all installed skills for a tool (project scope).
-pub fn get_skills_parent_dir(tool: &str) -> PathBuf {
-    skills_base_path(tool, Scope::Project)
-}
