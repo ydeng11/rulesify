@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Workflow Commands**: `rulesify workflow add matt-pocock` installs the whole workflow and `rulesify workflow remove matt-pocock` removes it, with `--global` for the global level. `rulesify workflow list` shows what is available and installed
 - **Whole-Group Toggle**: Press `a` in a skill selector group tab to select or deselect every skill listed in it
+- **Tracked Agent-Mode Installs**: `rulesify skill add <id> --agent-mode` ends with a `rulesify skill track <id>` command for the agent to run. It checks that the skill is installed and records it, so `skill list`, `skill update` and `skill remove` include it
 
 ### Changed
 - **Optional Workflow**: The Matt Pocock workflow is no longer preselected on a project's first run. Skills whose detect rules match the project still are

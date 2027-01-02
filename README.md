@@ -134,6 +134,7 @@ rulesify skill add test-driven-development
 | `rulesify skill add <skill-id>` | Download and install a skill (project level) |
 | `rulesify skill add <skill-id> --global` | Install a skill globally |
 | `rulesify skill add <skill-id> --agent-mode` | Print install steps for an AI agent instead of installing |
+| `rulesify skill track <skill-id>` | Record a skill an agent installed from those steps (add `--global` for the global level) |
 | `rulesify skill remove <skill-id>` | Remove a skill (prompts for confirmation) |
 | `rulesify workflow list` | List workflows and how many of their skills are installed |
 | `rulesify workflow add <workflow-id>` | Install a whole workflow, such as `matt-pocock` (add `--global` for all projects) |

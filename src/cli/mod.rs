@@ -81,6 +81,15 @@ pub enum SkillCommands {
         agent_mode: bool,
     },
 
+    /// Record a skill that an AI agent installed from `add --agent-mode` instructions
+    Track {
+        /// Skill ID to record
+        id: String,
+        /// Record it at global level instead of project
+        #[arg(long)]
+        global: bool,
+    },
+
     /// Remove an installed skill
     Remove {
         /// Skill ID to remove

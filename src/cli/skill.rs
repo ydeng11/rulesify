@@ -26,6 +26,7 @@ pub async fn run(command: SkillCommands, verbose: bool) -> Result<()> {
             global,
             agent_mode,
         } => add_skill(id, global, agent_mode, verbose).await,
+        SkillCommands::Track { id, global } => track_skill(id, global),
         SkillCommands::Remove {
             id,
             global,
@@ -231,6 +232,11 @@ pub(super) async fn add_skill(
             println!("Pi reads the skills installed for Codex, so it needs no separate copy.\n");
         }
         output_install_instructions(skill, &id, &physical_tools, scope);
+        println!("\n# Final Step\n");
+        println!(
+            "After the steps above, run this so rulesify can list, update and remove the skill:"
+        );
+        println!("  rulesify skill track {}{}", id, global_flag(scope));
         return Ok(());
     }
 
@@ -333,6 +339,48 @@ fn record_install(
             covered_tools.to_vec(),
         );
         std::fs::write(path, toml::to_string_pretty(&config)?)?;
+    }
+    Ok(())
+}
+
+/// Records a skill that an agent installed by following agent-mode instructions. Goes
+/// by what is on disk, so a skill the agent did not install is not recorded.
+fn track_skill(id: String, global: bool) -> Result<()> {
+    let scope = if global {
+        Scope::Global
+    } else {
+        Scope::Project
+    };
+    let tools = load_project_config(Path::new(".rulesify.toml"))?
+        .map(|c| c.tools)
+        .filter(|tools| !tools.is_empty())
+        .ok_or(RulesifyError::ConfigNotFound)?;
+    let registry = load_builtin()?;
+    let skill = registry
+        .get_skill(&id)
+        .ok_or_else(|| RulesifyError::SkillNotFound(id.clone()))?;
+
+    let (physical_tools, covered_tools) = resolve_pi_coverage(&id, &tools);
+    let (installed, missing): (Vec<_>, Vec<_>) = physical_tools
+        .into_iter()
+        .partition(|tool| skill_exists_on_disk(tool, scope, &id));
+    if installed.is_empty() {
+        anyhow::bail!(
+            "'{}' is not installed for {}. Follow the steps from `rulesify skill add {}{} --agent-mode` first.",
+            id,
+            missing.join(", "),
+            id,
+            global_flag(scope)
+        );
+    }
+
+    record_install(&id, skill, &installed, &covered_tools, scope)?;
+    println!("Tracking '{}' for {}.", id, installed.join(", "));
+    if !missing.is_empty() {
+        println!(
+            "No copy found for {}. Install it there, then run this command again.",
+            missing.join(", ")
+        );
     }
     Ok(())
 }
@@ -1022,6 +1070,33 @@ mod tests {
         assert!(needs_registry_update(true, "2026-07-20", "2026-06-15"));
         assert!(needs_registry_update(true, "2026-06-15", "2026-06-15"));
         assert!(needs_registry_update(true, "", "2026-06-15"));
+    }
+
+    #[test]
+    #[serial_test::serial]
+    fn tracking_records_a_skill_only_once_it_is_on_disk() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut config = ProjectConfig::new();
+        config.tools = vec!["claude-code".to_string(), "cursor".to_string()];
+        std::fs::write(
+            dir.path().join(".rulesify.toml"),
+            toml::to_string_pretty(&config).unwrap(),
+        )
+        .unwrap();
+        let original_dir = std::env::current_dir().unwrap();
+        std::env::set_current_dir(dir.path()).unwrap();
+
+        let too_early = track_skill("linear".to_string(), false);
+        std::fs::create_dir_all(".cursor/skills/linear").unwrap();
+        std::fs::write(".cursor/skills/linear/SKILL.md", "x").unwrap();
+        let installed = track_skill("linear".to_string(), false);
+        let config = load_project_config(Path::new(".rulesify.toml"));
+        std::env::set_current_dir(original_dir).unwrap();
+
+        assert!(too_early.is_err());
+        installed.unwrap();
+        let config = config.unwrap().unwrap();
+        assert_eq!(config.installed_skills["linear"].commit_sha.len(), 40);
     }
 
     #[tokio::test]
