@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 jobs:
   update:
@@ -35,22 +34,10 @@ jobs:
         if: steps.changes.outputs.has_changes == 'true'
         run: cargo test --all-features -- --test-threads=1
 
-      - id: registry-pr
+      - name: Commit registry to main
         if: steps.changes.outputs.has_changes == 'true'
-        uses: peter-evans/create-pull-request@v6
-        with:
-          title: "Weekly registry update"
-          branch: "auto/registry-update"
-          base: "main"
-          add-paths: registry.toml
-          commit-message: "chore: update registry"
-
-      - name: Merge verified registry update
-        if: steps.registry-pr.outputs.pull-request-number != '' && steps.registry-pr.outputs.pull-request-operation != 'closed'
-        env:
-          PR_NUMBER: ${{ steps.registry-pr.outputs.pull-request-number }}
-          PR_HEAD_SHA: ${{ steps.registry-pr.outputs.pull-request-head-sha }}
         run: |
-          test -n "$PR_HEAD_SHA"
-          test "$(gh pr view "$PR_NUMBER" --json headRefName,baseRefName,files --jq '.headRefName == "auto/registry-update" and .baseRefName == "main" and ([.files[].path] == ["registry.toml"])')" = "true"
-          gh pr merge "$PR_NUMBER" --squash --match-head-commit "$PR_HEAD_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update registry" -- registry.toml
+          git push origin HEAD:main
